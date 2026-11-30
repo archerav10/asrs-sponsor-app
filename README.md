@@ -43,6 +43,8 @@ workflow as your other portals.
 | `MAR_PERIODS_DB_ID` | `9b81d8e5-141b-4ffc-8616-bc2743d0f1e8` |
 | `MAR_DUE_DATE_OFFSET_DAYS` | Optional — days before end-of-month the MAR Review due date lands. Unset or `0` = end of month (current default). |
 | `ISP_OUTCOMES_DB_ID` | `428ff13f-62f9-8143-9816-000b0edf61c7` (ISP Outcomes, the rows of the quarterly review) |
+| `QUARTERLY_PC_REVIEWS_DB_ID` | `428ff13f-62f9-8136-8518-000b566baa2e` (Quarterly PC Reviews) |
+| `QUARTERLY_PC_REVIEW_ANSWERS_DB_ID` | `428ff13f-62f9-8195-ae19-000bcfd824c1` (Quarterly PC Review Answers) |
 | `SERIOUS_INCIDENT_DB_ID` | `3a0ff13f-62f9-8032-b076-000b0cec3fbb` |
 | `LOCATION_CODES_DB_ID` | `4bf686f3-056b-49c3-925c-a321a2c78591` |
 | `ADMIN_ACCOUNTS_DB_ID` | `725e633a-e593-4352-8a66-29954e9d7b71` |
@@ -1074,6 +1076,47 @@ Initials, Service, ISP Start, Start Date, End Date, Risk Type, Routine
 Supports (multi-select), Other Routine Support/Medical/Behavioral Detail,
 Ask Sponsor, Sponsor Wording, Linked Question Key, Order, Active. Resident
 Annual Planning gets **ISP ID** (text).
+
+#### Quarterly Progress (step 2: the sponsor's part)
+
+In the sponsor and liaison apps, a **Quarterly Progress — {resident}**
+button appears on Home when a resident's quarter has ended and has goals
+marked **Ask the sponsor** on the ISP outcomes panel. The screen shows each
+goal in its sponsor wording with three choices (**Achieved** /
+**On track** / **Limited or no progress**, each with a one-line meaning) and
+a **Describe progress this quarter** box with the dictation mic. **Save &
+finish later** keeps answers as they go; **Submit** needs a status and a
+description for every goal. No signature. Submitted answers are read-only
+on the phone. The button's light: yellow while open, red once the
+sponsor's 10 days have passed, green when submitted; it disappears when
+the quarter's Quarterly Progress Report is done.
+
+- **Which quarter:** per service, the most recently ended quarter (current
+  or prior ISP year) with Ask Sponsor goals whose Quarterly Progress Report
+  isn't done, plus an older one the sponsor started and hasn't submitted.
+  Older quarters that never got a report are left to admin, so turning this
+  on doesn't hand sponsors a pile of overdue requests.
+- **Due:** 10 days after the quarter ends (`SPONSOR_DAYS`).
+- **Texts** (`check-quarterly-progress`, daily 9:30 AM ET): the home's
+  sponsors (routine-notification sponsors, not admins) get "Quarterly
+  Progress is open for …" the first day a quarter is open, and a reminder on
+  day 7 (`REMINDER_DAY`) if it isn't submitted. Only while the 10 days are
+  running; one text per home per kind; recorded as **Opened Text Sent** /
+  **Reminder Text Sent** on the review row so a retry never sends twice.
+  Dry run: `test-check-quarterly-progress?secret=…&asOf=YYYY-MM-DD`
+  (a real send needs `&send=true` by POST).
+- **Saved as:** a **Quarterly PC Reviews** row per Location + Resident +
+  Service + Quarter (Sponsor Status Not started / In progress / Submitted,
+  Sponsor Due, Saved/Submitted By and At, the text dates) and a **Quarterly
+  PC Review Answers** row per goal, related to its review, with a copy of the
+  goal as asked (Outcome ID, Section, Outcome Statement, Sponsor Prompt,
+  dates, Order) and the sponsor's status and description. Submitted By reads
+  "Name (Sponsor)", "(Liaison)" or "(Admin)".
+- Code: `lib/quarterly-progress.js`, `get-quarterly-progress.js`
+  (`?resident=` or `?summary=1`), `save-quarterly-progress.js`,
+  `lib/quarterly-progress-texts.js`. Every save re-derives the open quarter
+  on the server and refuses a quarter that isn't open or is already
+  submitted.
 
 ### Monthly Checklist (fifth process — per location, not per resident)
 

@@ -517,6 +517,19 @@
     border-color: var(--error);
   }
   .dpn-question { margin-bottom: 20px; }
+  .qp-entry { margin-bottom: 26px; }
+  .qp-goal { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .qp-goal-n { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: #666; margin: 0 0 4px; }
+  .qp-choices { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+  button.qp-choice { width: 100%; margin: 0; text-align: left; background: #fff; color: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-weight: 400; }
+  button.qp-choice b { display: block; font-size: 15px; }
+  button.qp-choice span { display: block; font-size: 13px; color: #666; }
+  button.qp-choice.on { border: 2px solid var(--forest); background: #F1F6F2; padding: 9px 11px; }
+  button.qp-choice:disabled { opacity: 1; }
+  button.qp-choice:disabled:not(.on) { color: #999; }
+  .qp-desc-label { font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+  .qp-goal textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; font: inherit; font-size: 16px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--ink); resize: vertical; }
+  .qp-goal textarea:disabled { background: #F7F5EF; color: var(--ink); }
   .dpn-question-text { font-weight: 600; margin: 0 0 8px; }
   .dpn-textarea-row { display: flex; gap: 8px; align-items: flex-start; }
   .dpn-textarea-row textarea { flex: 1; }
@@ -822,6 +835,7 @@
 
     <div id="mar-buttons-container" class="mar-section"></div>
     <div id="dpn-buttons-container" class="mar-section"></div>
+    <div id="qp-buttons-container" class="mar-section"></div>
     <div id="gm-buttons-container" class="mar-section"></div>
     <div id="medical-buttons-container" class="mar-section"></div>
 
@@ -1308,6 +1322,17 @@
     </div>
   </section>
 
+  <!-- Quarterly Progress (sponsor's part of the quarterly review) -->
+  <section id="screen-quarterly-progress" class="screen">
+    <div class="screen-header">
+      <button class="back-button" data-back="home">&larr; Back</button>
+    </div>
+    <p class="screen-title" id="qp-title">Quarterly Progress</p>
+    <p class="help-text" style="margin:-4px 0 14px;">For each goal, choose how it's going and describe this quarter's progress in your own words. About 5 minutes.</p>
+    <p class="error-text" id="qp-error"></p>
+    <div id="qp-list"></div>
+  </section>
+
   <!-- Screen 11: Give Medications -->
   <section id="screen-give-meds" class="screen">
     <div class="screen-header">
@@ -1428,6 +1453,7 @@
     seriousIncident: document.getElementById('screen-serious-incident'),
     dailyProgressNotes: document.getElementById('screen-daily-progress-notes'),
     dpnRecent: document.getElementById('screen-dpn-recent'),
+    quarterlyProgress: document.getElementById('screen-quarterly-progress'),
     giveMeds: document.getElementById('screen-give-meds'),
     medical: document.getElementById('screen-medical'),
     weeklyFocus: document.getElementById('screen-weekly-focus'),
@@ -1614,6 +1640,7 @@
     loadHomeSiteVisitStatus();
     renderMarButtons(session.residentInitials);
     renderDpnButtons(session.residentInitials);
+    renderQuarterlyProgressButtons();
     renderGiveMedsButtons(session.residentInitials);
     renderMedicalButtons(session.residentInitials);
     loadHomeWeeklyFocus(session);
@@ -3439,6 +3466,204 @@
       btn.textContent = 'Submit Incident Report';
     }
   });
+
+  // --- Quarterly Progress (sponsor's part of the quarterly review) ---
+  // One home button per resident, shown only while a quarter is waiting
+  // on (or holds) the sponsor's answers. The screen asks about each ISP
+  // goal admin marked "Ask sponsor": a status and a short description.
+  // No signature; admin completes the rest of the report.
+  let currentQpResident = null;
+  let currentQpData = null;
+
+  async function renderQuarterlyProgressButtons() {
+    const container = document.getElementById('qp-buttons-container');
+    container.innerHTML = '';
+    let data;
+    try { data = await apiFetch('/get-quarterly-progress?summary=1'); } catch (e) { return; }
+    (data.residents || []).forEach(function (r) {
+      if (!r.openCount && !r.submittedCount) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'action-button';
+      const row = document.createElement('span');
+      row.className = 'mar-label-row';
+      row.appendChild(Object.assign(document.createElement('span'), { className: 'status-dot status-' + r.light }));
+      row.appendChild(Object.assign(document.createElement('span'), { textContent: '🎯 Quarterly Progress — ' + r.resident }));
+      btn.appendChild(row);
+      const sub = document.createElement('span');
+      sub.className = 'sub';
+      sub.textContent = r.openCount
+        ? (r.light === 'red' ? 'Overdue — was due ' : 'Due ') + formatDate(r.nextDue) + ' · tell us how each goal went this quarter'
+        : 'Submitted · thank you';
+      btn.appendChild(sub);
+      btn.addEventListener('click', function () {
+        currentQpResident = r.resident;
+        showScreen('quarterlyProgress');
+        loadQuarterlyProgress();
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  async function loadQuarterlyProgress() {
+    document.getElementById('qp-title').textContent = 'Quarterly Progress — ' + (currentQpResident || '');
+    setError('qp-error', '');
+    const list = document.getElementById('qp-list');
+    list.innerHTML = '<p class="help-text">Loading&hellip;</p>';
+    try {
+      currentQpData = await apiFetch('/get-quarterly-progress?resident=' + encodeURIComponent(currentQpResident));
+      renderQuarterlyProgress();
+    } catch (e) {
+      list.innerHTML = '';
+      setError('qp-error', e.message);
+    }
+  }
+
+  function qpEl(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function renderQuarterlyProgress() {
+    const list = document.getElementById('qp-list');
+    list.innerHTML = '';
+    const entries = currentQpData.entries || [];
+    if (!entries.length) {
+      list.appendChild(qpEl('div', 'dpn-locked-banner', 'Nothing to answer right now. You\'ll get a text when the next quarter opens.'));
+      return;
+    }
+    const showService = entries.some(function (e) { return e.service !== entries[0].service; });
+    entries.forEach(function (entry) { list.appendChild(renderQpEntry(entry, showService)); });
+  }
+
+  function renderQpEntry(entry, showService) {
+    const card = qpEl('div', 'qp-entry');
+    const submitted = entry.status === 'Submitted';
+    const banner = qpEl('div', 'period-banner');
+    const strong = qpEl('strong', '', formatDate(entry.quarter.start) + ' – ' + formatDate(entry.quarter.end));
+    banner.appendChild(strong);
+    if (showService) banner.appendChild(document.createTextNode(' · ' + entry.service));
+    banner.appendChild(qpEl('br'));
+    const today = new Date().toISOString().slice(0, 10);
+    banner.appendChild(document.createTextNode(submitted
+      ? 'Submitted ' + formatDate(entry.submittedAt) + (entry.submittedBy ? ' by ' + entry.submittedBy : '') + '. Thank you!'
+      : (today > entry.sponsorDue ? 'Overdue — was due ' : 'Due ') + formatDate(entry.sponsorDue) + '. Tell us how each goal went this quarter.'));
+    card.appendChild(banner);
+
+    const inputs = [];
+    entry.goals.forEach(function (g, i) {
+      const wrap = qpEl('div', 'dpn-question qp-goal');
+      wrap.appendChild(qpEl('p', 'qp-goal-n', 'Goal ' + (i + 1) + ' of ' + entry.goals.length));
+      wrap.appendChild(qpEl('p', 'dpn-question-text', g.prompt));
+      const choices = qpEl('div', 'qp-choices');
+      let selected = g.status || '';
+      currentQpData.statuses.forEach(function (s) {
+        const b = qpEl('button', 'qp-choice' + (selected === s.value ? ' on' : ''));
+        b.type = 'button';
+        b.disabled = submitted;
+        b.setAttribute('aria-pressed', selected === s.value ? 'true' : 'false');
+        b.appendChild(qpEl('b', '', s.value));
+        b.appendChild(qpEl('span', '', s.help));
+        b.addEventListener('click', function () {
+          selected = s.value;
+          choices.querySelectorAll('.qp-choice').forEach(function (x) {
+            const on = x === b;
+            x.classList.toggle('on', on);
+            x.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        });
+        choices.appendChild(b);
+      });
+      wrap.appendChild(choices);
+      wrap.appendChild(qpEl('p', 'qp-desc-label', 'Describe progress this quarter'));
+      const row = qpEl('div', 'dpn-textarea-row');
+      const ta = document.createElement('textarea');
+      ta.rows = 4;
+      ta.value = g.description || '';
+      ta.placeholder = 'What happened with this goal this quarter?';
+      ta.disabled = submitted;
+      row.appendChild(ta);
+      if (SpeechRecognitionCtor && !submitted) row.appendChild(qpMicButton(ta));
+      wrap.appendChild(row);
+      card.appendChild(wrap);
+      inputs.push({ outcomeId: g.outcomeId, status: function () { return selected; }, ta: ta, prompt: g.prompt });
+    });
+
+    if (!submitted) {
+      const msg = qpEl('p', 'error-text');
+      const bar = qpEl('div', 'save-finalize-bar');
+      const saveBtn = qpEl('button', 'secondary-save', 'Save & finish later');
+      const submitBtn = qpEl('button', 'primary-finalize', 'Submit');
+      async function send(submit) {
+        msg.style.display = 'none';
+        const answers = {};
+        inputs.forEach(function (x) { answers[x.outcomeId] = { status: x.status(), description: x.ta.value }; });
+        if (submit) {
+          const missing = inputs.filter(function (x) { return !x.status() || !x.ta.value.trim(); });
+          if (missing.length) {
+            msg.textContent = 'Answer every goal before submitting: choose a status and describe progress for each one.';
+            msg.style.display = 'block';
+            return;
+          }
+        }
+        saveBtn.disabled = true;
+        submitBtn.disabled = true;
+        try {
+          await apiFetch('/save-quarterly-progress', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ resident: currentQpResident, service: entry.service, quarterStart: entry.quarter.start, answers: answers, submit: submit })
+          });
+          if (submit) {
+            alert('Thank you! Your quarterly progress for ' + currentQpResident + ' was submitted.');
+            renderQuarterlyProgressButtons();
+            loadQuarterlyProgress();
+            return;
+          }
+          saveBtn.textContent = 'Saved ✓';
+          setTimeout(function () { saveBtn.textContent = 'Save & finish later'; }, 2000);
+        } catch (e) {
+          msg.textContent = e.message;
+          msg.style.display = 'block';
+        }
+        saveBtn.disabled = false;
+        submitBtn.disabled = false;
+      }
+      saveBtn.addEventListener('click', function () { send(false); });
+      submitBtn.addEventListener('click', function () { send(true); });
+      card.appendChild(msg);
+      bar.appendChild(saveBtn);
+      bar.appendChild(submitBtn);
+      card.appendChild(bar);
+    }
+    return card;
+  }
+
+  function qpMicButton(textarea) {
+    const micBtn = qpEl('button', 'dpn-mic-button');
+    micBtn.type = 'button';
+    micBtn.title = 'Dictate';
+    micBtn.innerHTML = '&#127908;';
+    let recognizing = false;
+    const recognizer = new SpeechRecognitionCtor();
+    recognizer.continuous = true;
+    recognizer.interimResults = false;
+    recognizer.onresult = function (event) {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) transcript += event.results[i][0].transcript;
+      textarea.value = (textarea.value ? textarea.value + ' ' : '') + transcript.trim();
+    };
+    recognizer.onend = recognizer.onerror = function () { recognizing = false; micBtn.classList.remove('recording'); };
+    micBtn.addEventListener('click', function () {
+      if (recognizing) { recognizer.stop(); return; }
+      recognizing = true;
+      micBtn.classList.add('recording');
+      try { recognizer.start(); } catch (e) { recognizing = false; micBtn.classList.remove('recording'); }
+    });
+    return micBtn;
+  }
 
   // --- Screen 11: Daily Progress Notes ---
   let currentDpnResidentInitials = null;
