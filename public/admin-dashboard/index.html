@@ -221,6 +221,44 @@
   .ispo-other { grid-column: 1 / -1; padding: 7px 10px !important; font-size: 14px !important; }
   .ispo-ask-toggle { margin: 4px 0 10px; font-weight: 600; }
   .ispo-askbox { padding-left: 4px; }
+  .ap-step-actions button.nn-btn.qpr-open { color: #fff; background: var(--forest); border-color: var(--forest); }
+  .qpr-banner { margin: 0 0 14px; }
+  .qpr-card { background: #fff; border: 1px solid #E6E1D4; border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; }
+  .qpr-h { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #666; margin: 0 0 10px; }
+  .qpr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 14px; }
+  .qpr-label { display: block; font-size: 13px; font-weight: 600; margin: 8px 0 4px; }
+  .qpr-grid .qpr-label { margin-top: 0; }
+  .qpr-ro { padding: 9px 10px; background: #F7F5EF; border: 1px solid #ECE7DA; border-radius: 6px; font-size: 14px; }
+  #screen-quarterly-review input[type="text"], #screen-quarterly-review input[type="date"] { padding: 9px 10px; font-size: 14px; }
+  #screen-quarterly-review textarea { padding: 9px 10px; font-size: 14px; margin-top: 6px; }
+  .qpr-row { border: 1px solid #E6E1D4; border-radius: 10px; padding: 12px; margin: 0 0 10px; display: grid; grid-template-columns: 180px 1fr 180px; gap: 12px; }
+  @media (max-width: 720px) { .qpr-row { grid-template-columns: 1fr; } }
+  .qpr-stmt { font-weight: 600; margin: 0 0 4px; overflow-wrap: anywhere; }
+  .qpr-dates { font-size: 12px; color: #666; margin: 0 0 4px; }
+  .qpr-tag { display: inline-block; font-size: 11px; font-weight: 700; background: #FBE4E2; color: #B3261E; padding: 2px 8px; border-radius: 999px; }
+  .qpr-chips span { display: inline-block; font-size: 12px; background: #F1EEE6; border-radius: 999px; padding: 2px 9px; margin: 0 4px 4px 0; }
+  .qpr-radios { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .qpr-radio { font-size: 14px; display: inline-flex; align-items: center; gap: 5px; }
+  .qpr-radio input { accent-color: var(--forest); width: 16px; height: 16px; margin: 0; }
+  .qpr-from { font-size: 12px; color: #1B7A3D; margin: 6px 0 0; }
+  .qpr-from.muted { color: #888; }
+  .qpr-from a { color: var(--forest); }
+  .qpr-orig { font-size: 13px; background: #F4F8F5; border-radius: 6px; padding: 8px 10px; margin: 6px 0 0; white-space: pre-wrap; }
+  .qpr-q { display: grid; grid-template-columns: 24px 1fr 120px 1.1fr; gap: 10px; border-top: 1px solid #EEE9DD; padding: 10px 0; align-items: start; }
+  .qpr-q textarea { margin-top: 0 !important; }
+  @media (max-width: 720px) { .qpr-q { grid-template-columns: 24px 1fr; } .qpr-q > :nth-child(n+3) { grid-column: 2; } }
+  .qpr-q-n { color: #666; font-size: 14px; }
+  .qpr-q-text { font-size: 14px; }
+  .qpr-inline { margin: 6px 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+  .qpr-revs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .qpr-revs input { flex: 1 1 150px; width: auto !important; }
+  .qpr-sign { display: grid; grid-template-columns: 1fr 1.6fr; gap: 14px; }
+  @media (max-width: 720px) { .qpr-sign { grid-template-columns: 1fr; } }
+  .qpr-canvas { width: 100%; height: 110px; border: 1px dashed #B9B2A0; border-radius: 8px; background: #fff; touch-action: none; display: block; }
+  #screen-quarterly-review button.qpr-small { width: auto; margin: 6px 0 0; padding: 6px 10px; font-size: 13px; font-weight: 600; background: #fff; color: #555; border: 1px solid #999; border-radius: 6px; }
+  .qpr-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+  .qpr-actions button { width: auto; margin: 0; padding: 12px 18px; }
+  .qpr-msg { text-align: right; color: #1B7A3D; font-weight: 600; margin: 8px 0 0; min-height: 1em; }
   .ispo-panel button.ispo-primary { background: var(--forest); color: #fff; border-color: var(--forest); }
   .isp-revise { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #DDD; font-size: 13px; }
   /* QI & RM */
@@ -916,6 +954,17 @@
     <div id="quarterly-detail-body"></div>
   </section>
 
+  <!-- Quarterly Person-Centered Review (ASRS-620-04), completed in the app -->
+  <section id="screen-quarterly-review" class="screen">
+    <button class="back-button" id="qpr-back">&larr; Back to Quarterly Reporting</button>
+    <div class="home-card">
+      <p class="name" id="qpr-title"></p>
+      <p class="meta" id="qpr-meta"></p>
+    </div>
+    <p class="error-text" id="qpr-error"></p>
+    <div id="qpr-body"></div>
+  </section>
+
   <!-- Screen 7: Monthly Checklist — per-location, one form of 11 items -->
   <section id="screen-checklist-detail" class="screen">
     <button class="back-button" id="checklist-detail-back">&larr; Back</button>
@@ -1143,6 +1192,7 @@
     annualDetail: document.getElementById('screen-annual-detail'),
     staffDetail: document.getElementById('screen-staff-detail'),
     quarterlyDetail: document.getElementById('screen-quarterly-detail'),
+    quarterlyReview: document.getElementById('screen-quarterly-review'),
     intakeDetail: document.getElementById('screen-intake-detail'),
     checklistDetail: document.getElementById('screen-checklist-detail'),
     dpnTemplates: document.getElementById('screen-dpn-templates'),
@@ -1156,7 +1206,7 @@
   function showScreen(name) {
     Object.values(screens).forEach(function (el) { el.classList.remove('active'); });
     screens[name].classList.add('active');
-    document.querySelector('main').classList.toggle('wide', name === 'intakeDetail' || (name === 'dashboard' && activeTabKey === 'intake'));
+    document.querySelector('main').classList.toggle('wide', name === 'intakeDetail' || name === 'quarterlyReview' || (name === 'dashboard' && activeTabKey === 'intake'));
   }
 
   function setError(id, message) {
@@ -7020,6 +7070,17 @@
       }
     });
 
+    // The Quarterly Progress Report can also be completed in the app
+    // (ASRS-620-04 built from the ISP outcomes and the sponsor's answers).
+    if (stepDef.key === 'QuarterlyProgressReport' && quarter.isOpen) {
+      const inApp = document.createElement('button');
+      inApp.type = 'button';
+      inApp.className = 'nn-btn qpr-open';
+      inApp.textContent = stepDef.done ? 'View in app' : 'Complete in app';
+      inApp.addEventListener('click', function () { openQuarterlyReview(quarter); });
+      actions.insertBefore(inApp, actions.firstChild);
+    }
+
     wrap.appendChild(actions);
     container.appendChild(wrap);
   }
@@ -7046,6 +7107,401 @@
     container.appendChild(wrap);
 
     quarter.steps.forEach(function (stepDef) { renderQuarterlyStepSection(container, stepDef, quarter); });
+  }
+
+  // --- Quarterly Person-Centered Review (ASRS-620-04), completed in the app ---
+  // Opened from a quarter's Quarterly Progress Report slot. Everything is
+  // pre-filled (Annual Planning, ISP outcomes, the sponsor's answers, any
+  // saved draft); admin completes the rest, signs, and finalizing files the
+  // PDF to the resident's Quarterly Report folder and marks the slot done.
+  // Notion values are always set with textContent / .value.
+  let qprCtx = null;
+  let qprReport = null;
+  let qprSig = { strokes: [], current: null, ctx: null };
+
+  function openQuarterlyReview(quarter) {
+    qprCtx = { location: currentQuarterlyLocation, resident: currentQuarterlyResident, service: currentQuarterlyService, quarterStart: quarter.start };
+    showScreen('quarterlyReview');
+    loadQuarterlyReview();
+  }
+
+  document.getElementById('qpr-back').addEventListener('click', async function () {
+    showScreen('quarterlyDetail');
+    const scrollY = window.scrollY;
+    await loadQuarterlyDetail();
+    window.scrollTo(0, scrollY);
+  });
+
+  function qprEl(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  let qprRadioSeq = 0;
+  function qprRadios(options, value, readOnly, onChange) {
+    const name = 'qpr-r' + (++qprRadioSeq);
+    const wrap = qprEl('div', 'qpr-radios');
+    options.forEach(function (o) {
+      const lab = qprEl('label', 'qpr-radio');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = name;
+      input.value = o;
+      input.checked = value === o;
+      input.disabled = readOnly;
+      input.addEventListener('change', function () { if (onChange) onChange(o); });
+      lab.appendChild(input);
+      lab.appendChild(document.createTextNode(' ' + o));
+      wrap.appendChild(lab);
+    });
+    wrap.getValue = function () { const c = wrap.querySelector('input:checked'); return c ? c.value : ''; };
+    return wrap;
+  }
+  function qprChecks(options, values, readOnly) {
+    const wrap = qprEl('span', 'qpr-radios');
+    options.forEach(function (o) {
+      const lab = qprEl('label', 'qpr-radio');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = o;
+      input.checked = (values || []).indexOf(o) !== -1;
+      input.disabled = readOnly;
+      lab.appendChild(input);
+      lab.appendChild(document.createTextNode(' ' + o));
+      wrap.appendChild(lab);
+    });
+    wrap.getValue = function () { return Array.from(wrap.querySelectorAll('input:checked')).map(function (i) { return i.value; }); };
+    return wrap;
+  }
+  function qprTextarea(value, placeholder, readOnly, rows) {
+    const t = document.createElement('textarea');
+    t.rows = rows || 3;
+    t.value = value || '';
+    t.placeholder = placeholder || '';
+    t.disabled = readOnly;
+    return t;
+  }
+
+  async function loadQuarterlyReview() {
+    const body = document.getElementById('qpr-body');
+    body.innerHTML = '';
+    setError('qpr-error', '');
+    document.getElementById('qpr-title').textContent = 'Quarterly Person-Centered Review · ' + qprCtx.resident;
+    document.getElementById('qpr-meta').textContent = 'Loading…';
+    try {
+      qprReport = await apiFetch('/get-quarterly-pc-review?location=' + encodeURIComponent(qprCtx.location) + '&resident=' + encodeURIComponent(qprCtx.resident) + '&service=' + encodeURIComponent(qprCtx.service) + '&quarterStart=' + encodeURIComponent(qprCtx.quarterStart));
+      renderQuarterlyReview();
+    } catch (e) {
+      document.getElementById('qpr-meta').textContent = '';
+      setError('qpr-error', e.message);
+    }
+  }
+
+  function renderQuarterlyReview() {
+    const r = qprReport;
+    const finalized = r.reportStatus === 'Finalized';
+    const readOnly = finalized || r.uploadedElsewhere;
+    const body = document.getElementById('qpr-body');
+    body.innerHTML = '';
+    document.getElementById('qpr-meta').textContent = qprCtx.location + ' — ' + qprCtx.service + ' · Q' + r.quarter.index + ': ' + formatDate(r.quarter.start) + ' – ' + formatDate(r.quarter.end) + ' · Report due ' + formatDate(r.quarter.dueDate) + ' · ASRS-620-04';
+
+    // Status banner
+    const banner = qprEl('div', 'ap-banner qpr-banner');
+    if (finalized) {
+      banner.appendChild(qprEl('strong', '', 'Finalized'));
+      banner.appendChild(document.createTextNode(' ' + formatDate(r.finalizedAt) + ' by ' + (r.finalizedBy || 'unknown') + '. Filed to Drive as ' + (r.pdfFilename || 'the Quarterly Report folder') + '.'));
+    } else if (r.uploadedElsewhere) {
+      banner.appendChild(document.createTextNode('A Quarterly Progress Report was already uploaded for this quarter on the Quarterly Reporting screen, so this one can’t be finalized here.'));
+    } else {
+      const s = r.sponsor;
+      banner.appendChild(qprEl('strong', '', s.status === 'Submitted' ? 'Sponsor answered' : s.status === 'In progress' ? 'Sponsor started, not submitted' : 'Sponsor hasn’t answered'));
+      banner.appendChild(document.createTextNode(s.status === 'Submitted'
+        ? ' · ' + (s.submittedBy || 'Sponsor') + ', ' + formatDate(s.submittedAt) + '. Their answers are filled in below; edit anything you need.'
+        : ' · their answers were due ' + formatDate(s.due) + '. You can complete the report without them.'));
+    }
+    body.appendChild(banner);
+
+    // Report details
+    const det = qprEl('div', 'qpr-card');
+    det.appendChild(qprEl('h3', 'qpr-h', 'Report details'));
+    const grid = qprEl('div', 'qpr-grid');
+    function ro(label, value) { const c = qprEl('div'); c.appendChild(qprEl('label', 'qpr-label', label)); c.appendChild(qprEl('div', 'qpr-ro', value)); grid.appendChild(c); }
+    function inp(label, key, value) {
+      const c = qprEl('div');
+      const l = qprEl('label', 'qpr-label', label);
+      const i = document.createElement('input');
+      i.type = 'text'; i.value = value || ''; i.disabled = readOnly; i.id = 'qpr-f-' + key;
+      l.htmlFor = i.id;
+      c.appendChild(l); c.appendChild(i); grid.appendChild(c);
+      return i;
+    }
+    ro('Covers', formatDate(r.quarter.start) + ' – ' + formatDate(r.quarter.end));
+    ro('Service', r.service);
+    ro('Provider', r.provider);
+    const belongs = inp('ISP belongs to', 'belongs', r.data.ispBelongsTo);
+    const ispId = inp('ID#', 'ispid', r.data.ispId);
+    ro('ISP start – end', formatDate(r.ispStart) + ' – ' + formatDate(r.ispEnd));
+    const revision = inp('Revision', 'revision', r.data.revision);
+    det.appendChild(grid);
+    det.appendChild(qprEl('p', 'help-text', 'Filled in from Annual Planning. The rows below come from the ISP outcomes list on the Annual Planning screen.'));
+    body.appendChild(det);
+
+    // Outcome rows
+    const rowInputs = [];
+    function rowCard(row) {
+      const card = qprEl('div', 'qpr-row');
+      const left = qprEl('div', 'qpr-row-left');
+      if (row.section === 'Routine Supports') {
+        left.appendChild(qprEl('p', 'qpr-stmt', 'Routine supports'));
+        const chips = qprEl('div', 'qpr-chips');
+        (row.routineSupports || []).forEach(function (s) { chips.appendChild(qprEl('span', '', s + ((row.otherText || {})[s] ? ': ' + row.otherText[s] : ''))); });
+        left.appendChild(chips);
+      } else {
+        left.appendChild(qprEl('p', 'qpr-stmt', row.statement));
+      }
+      left.appendChild(qprEl('p', 'qpr-dates', 'Start ' + formatDate(row.startDate) + ' · End ' + formatDate(row.endDate)));
+      if (row.riskType) left.appendChild(qprEl('span', 'qpr-tag', row.riskType + ' risk'));
+      card.appendChild(left);
+
+      const mid = qprEl('div', 'qpr-row-mid');
+      const status = qprRadios(r.statuses, row.status, readOnly);
+      mid.appendChild(status);
+      const from = qprEl('p', 'qpr-from');
+      if (row.sponsorStatus || row.sponsorDescription) {
+        from.appendChild(document.createTextNode('From sponsor' + (r.sponsor.submittedBy ? ' (' + r.sponsor.submittedBy + ')' : '') + (row.edited ? ' · edited' : '') + ' · '));
+        const toggle = qprEl('a', '', 'see original');
+        toggle.href = '#';
+        const orig = qprEl('div', 'qpr-orig');
+        orig.style.display = 'none';
+        orig.appendChild(qprEl('strong', '', row.sponsorStatus || '(no status)'));
+        orig.appendChild(qprEl('div', '', row.sponsorDescription || ''));
+        toggle.addEventListener('click', function (e) { e.preventDefault(); orig.style.display = orig.style.display === 'none' ? '' : 'none'; });
+        from.appendChild(toggle);
+        mid.appendChild(from);
+        mid.appendChild(orig);
+      } else {
+        from.classList.add('muted');
+        from.textContent = row.askSponsor ? 'Sponsor hasn’t answered this goal' : 'Not asked of sponsor · admin completes';
+        mid.appendChild(from);
+      }
+      const desc = qprTextarea(row.description, 'Status description: comment based on status selected', readOnly);
+      mid.appendChild(desc);
+      card.appendChild(mid);
+
+      const right = qprEl('div', 'qpr-row-right');
+      right.appendChild(qprEl('p', 'qpr-label', 'Plan change needed?'));
+      const planDesc = qprTextarea(row.planChangeDescription, 'If yes, describe', readOnly, 2);
+      const plan = qprRadios(['Yes', 'No'], row.planChange, readOnly, function (v) { planDesc.style.display = v === 'Yes' ? '' : 'none'; });
+      planDesc.style.display = row.planChange === 'Yes' ? '' : 'none';
+      right.appendChild(plan);
+      right.appendChild(planDesc);
+      card.appendChild(right);
+      rowInputs.push({ outcomeId: row.outcomeId, status: status, desc: desc, plan: plan, planDesc: planDesc });
+      return card;
+    }
+    [['Desired outcomes', 'Desired Outcome'], ['Essential supports · risks and routine supports', null]].forEach(function (sec) {
+      const card = qprEl('div', 'qpr-card');
+      card.appendChild(qprEl('h3', 'qpr-h', sec[0]));
+      const rows = r.rows.filter(function (x) { return sec[1] ? x.section === sec[1] : x.section !== 'Desired Outcome'; });
+      if (!rows.length) card.appendChild(qprEl('p', 'empty-text', sec[1] ? 'No desired outcomes are set up for this ISP year. Add them in the ISP outcomes panel on the Annual Planning screen.' : 'None set up for this ISP year.'));
+      rows.forEach(function (x) { card.appendChild(rowCard(x)); });
+      body.appendChild(card);
+    });
+
+    // Page 3 questions and page 4 survey
+    function qaTable(card, list, values) {
+      const out = {};
+      list.forEach(function (q, i) {
+        const v = (values || {})[q.key] || {};
+        const row = qprEl('div', 'qpr-q');
+        row.appendChild(qprEl('div', 'qpr-q-n', (i + 1) + '.'));
+        row.appendChild(qprEl('div', 'qpr-q-text', q.text));
+        const yn = qprRadios(['Yes', 'No'], v.answer, readOnly);
+        row.appendChild(yn);
+        const detail = qprTextarea(v.detail, q.detail, readOnly, 2);
+        row.appendChild(detail);
+        card.appendChild(row);
+        out[q.key] = { yn: yn, detail: detail };
+      });
+      return out;
+    }
+    const qCard = qprEl('div', 'qpr-card');
+    qCard.appendChild(qprEl('h3', 'qpr-h', 'Review questions (page 3)'));
+    const reviewInputs = qaTable(qCard, r.reviewQuestions, r.data.review);
+    body.appendChild(qCard);
+
+    const sCard = qprEl('div', 'qpr-card');
+    sCard.appendChild(qprEl('h3', 'qpr-h', 'Individual and substitute decision-maker satisfaction (page 4)'));
+    sCard.appendChild(qprEl('p', 'help-text', 'Ask the person (plain language or picture supports) and the substitute decision-maker; record their own words. (12VAC35-105-620.E) If Declined, the questions can be left blank.'));
+    const fromRow = qprEl('p', 'qpr-inline');
+    fromRow.appendChild(qprEl('strong', '', 'Responses from: '));
+    const responsesFrom = qprChecks(r.responsesFrom, (r.data.survey || {}).responsesFrom, readOnly);
+    fromRow.appendChild(responsesFrom);
+    sCard.appendChild(fromRow);
+    const methodRow = qprEl('p', 'qpr-inline');
+    methodRow.appendChild(qprEl('strong', '', 'Method: '));
+    const method = qprChecks(r.methods, (r.data.survey || {}).method, readOnly);
+    methodRow.appendChild(method);
+    sCard.appendChild(methodRow);
+    const surveyInputs = qaTable(sCard, r.surveyQuestions, r.data.survey);
+    sCard.appendChild(qprEl('label', 'qpr-label', 'Notes/Comments'));
+    const notes = qprTextarea(r.data.notes, '', readOnly, 4);
+    sCard.appendChild(notes);
+    sCard.appendChild(qprEl('label', 'qpr-label', 'ISP revision date(s)'));
+    const revRow = qprEl('div', 'qpr-revs');
+    const revInputs = [0, 1, 2].map(function (i) {
+      const d = document.createElement('input');
+      d.type = 'date'; d.value = (r.data.ispRevisionDates || [])[i] || ''; d.disabled = readOnly;
+      d.setAttribute('aria-label', 'ISP revision date ' + (i + 1));
+      revRow.appendChild(d);
+      return d;
+    });
+    sCard.appendChild(revRow);
+    body.appendChild(sCard);
+
+    // Completed by
+    const cCard = qprEl('div', 'qpr-card');
+    cCard.appendChild(qprEl('h3', 'qpr-h', 'Completed by'));
+    const cGrid = qprEl('div', 'qpr-sign');
+    const nameWrap = qprEl('div');
+    const nameLab = qprEl('label', 'qpr-label', 'Name (print)');
+    const completedBy = document.createElement('input');
+    completedBy.type = 'text'; completedBy.id = 'qpr-completed-by';
+    completedBy.value = r.data.completedBy || r.defaultCompletedBy || '';
+    completedBy.disabled = readOnly;
+    nameLab.htmlFor = completedBy.id;
+    nameWrap.appendChild(nameLab); nameWrap.appendChild(completedBy);
+    nameWrap.appendChild(qprEl('p', 'help-text', finalized ? 'Signed ' + formatDate(r.finalizedAt) : 'Dated the day you finalize.'));
+    cGrid.appendChild(nameWrap);
+    const sigWrap = qprEl('div');
+    sigWrap.appendChild(qprEl('label', 'qpr-label', 'Signature'));
+    const canvas = document.createElement('canvas');
+    canvas.className = 'qpr-canvas';
+    sigWrap.appendChild(canvas);
+    if (!readOnly) {
+      const clear = qprEl('button', 'nn-btn qpr-small', 'Clear signature');
+      clear.type = 'button';
+      clear.addEventListener('click', function () { qprSig.strokes = []; qprRedraw(canvas); });
+      sigWrap.appendChild(clear);
+    }
+    cGrid.appendChild(sigWrap);
+    cCard.appendChild(cGrid);
+
+    const actions = qprEl('div', 'qpr-actions');
+    const msg = qprEl('p', 'qpr-msg');
+    function collect() {
+      const rows = {};
+      rowInputs.forEach(function (x) {
+        rows[x.outcomeId] = { status: x.status.getValue(), description: x.desc.value, planChange: x.plan.getValue(), planChangeDescription: x.planDesc.value };
+      });
+      const qa = function (inputs) { const o = {}; Object.keys(inputs).forEach(function (k) { o[k] = { answer: inputs[k].yn.getValue(), detail: inputs[k].detail.value }; }); return o; };
+      const survey = qa(surveyInputs);
+      survey.responsesFrom = responsesFrom.getValue();
+      survey.method = method.getValue();
+      return {
+        location: qprCtx.location, resident: qprCtx.resident, service: qprCtx.service, quarterStart: qprCtx.quarterStart,
+        rows: rows,
+        data: {
+          ispBelongsTo: belongs.value, ispId: ispId.value, revision: revision.value,
+          review: qa(reviewInputs), survey: survey, notes: notes.value,
+          ispRevisionDates: revInputs.map(function (d) { return d.value; }),
+          completedBy: completedBy.value
+        },
+        signatureStrokes: qprSig.strokes
+      };
+    }
+    async function call(action, button) {
+      setError('qpr-error', '');
+      msg.textContent = '';
+      const buttons = actions.querySelectorAll('button');
+      buttons.forEach(function (b) { b.disabled = true; });
+      try {
+        const res = await apiFetch('/save-quarterly-pc-review', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign(collect(), { action: action }))
+        });
+        return res;
+      } catch (e) {
+        setError('qpr-error', e.message);
+        document.getElementById('qpr-error').scrollIntoView({ block: 'center' });
+        return null;
+      } finally {
+        buttons.forEach(function (b) { b.disabled = false; });
+      }
+    }
+    function openPdf(res) {
+      const bytes = Uint8Array.from(atob(res.pdfBase64), function (c) { return c.charCodeAt(0); });
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = res.filename; a.target = '_blank'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }
+    function btn(text, cls, onClick) { const b = qprEl('button', cls, text); b.type = 'button'; b.addEventListener('click', onClick); actions.appendChild(b); return b; }
+    if (finalized) {
+      btn('Download PDF', 'qpr-primary', async function () { const res = await call('download'); if (res) openPdf(res); });
+    } else if (!r.uploadedElsewhere) {
+      btn('Save progress', 'secondary qpr-btn', async function () { const res = await call('save'); if (res) msg.textContent = 'Saved.'; });
+      btn('Preview PDF', 'secondary qpr-btn', async function () { const res = await call('preview'); if (res) openPdf(res); });
+      btn('Sign & finalize', 'qpr-primary', async function () {
+        if (!qprSig.strokes.length) { setError('qpr-error', 'Sign in the box before finalizing.'); return; }
+        if (!window.confirm('Finalize ' + qprCtx.resident + '’s quarterly review? The PDF is filed to the Quarterly Report folder in Drive and the review is locked.')) return;
+        const res = await call('finalize');
+        if (res) {
+          alert('Finalized and filed to Drive as ' + res.filename + '.');
+          loadQuarterlyReview();
+        }
+      });
+    }
+    cCard.appendChild(actions);
+    cCard.appendChild(msg);
+    if (!readOnly) cCard.appendChild(qprEl('p', 'help-text', 'Finalizing builds the ASRS-620-04 PDF, files it in ' + qprCtx.resident + '’s Quarterly Report folder in Drive, and marks the Quarterly Progress Report done.'));
+    body.appendChild(cCard);
+
+    qprSig.strokes = readOnly ? (r.signatureStrokes || []) : [];
+    setTimeout(function () { qprInitSignature(canvas, readOnly); }, 0);
+  }
+
+  function qprRedraw(canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#16332B';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    qprSig.strokes.forEach(function (s) {
+      if (s.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(s[0].x, s[0].y);
+      for (let i = 1; i < s.length; i++) ctx.lineTo(s[i].x, s[i].y);
+      ctx.stroke();
+    });
+  }
+  function qprInitSignature(canvas, readOnly) {
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+    qprRedraw(canvas);
+    if (readOnly) return;
+    function point(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: Math.round(e.clientX - rect.left), y: Math.round(e.clientY - rect.top) };
+    }
+    canvas.onpointerdown = function (e) {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      qprSig.current = [point(e)];
+      qprSig.strokes.push(qprSig.current);
+    };
+    canvas.onpointermove = function (e) {
+      if (!qprSig.current) return;
+      const p = point(e);
+      const last = qprSig.current[qprSig.current.length - 1];
+      if (Math.abs(p.x - last.x) + Math.abs(p.y - last.y) < 2) return;
+      qprSig.current.push(p);
+      qprRedraw(canvas);
+    };
+    canvas.onpointerup = canvas.onpointercancel = function () { qprSig.current = null; };
   }
 
   async function loadQuarterlyDetail() {

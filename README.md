@@ -1118,6 +1118,48 @@ the quarter's Quarterly Progress Report is done.
   on the server and refuses a quarter that isn't open or is already
   submitted.
 
+#### Quarterly Person-Centered Review (step 3: admin completes the report)
+
+On the dashboard's Quarterly Reporting screen, each open quarter's
+**Quarterly Progress Report** slot has **Complete in app** (or **View in
+app** once done) next to the usual upload. It opens the report laid out in
+ASRS-620-04's order:
+
+- **Report details:** covers dates, service, provider, ISP start/end from
+  Annual Planning; ISP belongs to (the resident's full name from their daily
+  note template), ID# (from the ISP outcomes panel) and Revision, editable.
+- **Desired outcomes / Essential supports:** one row per ISP outcome for
+  that ISP year. Status and status description start as the sponsor's
+  answer; admin can change them (the row says "edited" and **see
+  original** shows the sponsor's). Rows not asked of the sponsor are
+  completed here. **Plan change needed?** (and a description on Yes) is
+  admin's.
+- **Review questions (page 3)** and the **satisfaction survey (page 4)**:
+  Yes/No plus the form's describe box (required when the form's wording
+  calls for it); responses from / method; notes; ISP revision dates. If the
+  person declined, the survey questions can be left blank.
+- **Completed by:** name (defaults to the admin's) and an on-screen
+  signature (mouse or finger); dated the day it's finalized.
+- **Save progress** (no checks), **Preview PDF**, **Sign & finalize**.
+  Finalize lists anything still missing; otherwise it builds the PDF
+  (`lib/quarterly-pc-review-pdf.js`, the form's layout with the header and
+  "This ISP belongs to" footer on every page), sends it to the resident's
+  `{cycle folder}/Quarterly Report` folder through the same Zap as a manual
+  upload (`ZAPIER_QUARTERLY_REPORTING_WEBHOOK_URL`), marks the Quarterly
+  Progress Report done, and locks the review (Download PDF rebuilds the filed
+  copy). It refuses if a report was already uploaded for that quarter, so
+  nothing is filed twice; a failed upload leaves the review as a draft.
+- **Saved as:** Quarterly PC Reviews gets Report Status (Draft/Finalized),
+  Review Data (the admin form, JSON), Admin Saved By/At, Finalized By/At,
+  Signature Strokes, PDF Filename. Each Quarterly PC Review Answers row gets
+  Final Status, Final Description, Plan Change, Plan Change Description,
+  Edited By Admin and an Outcome Snapshot (the row as filed, so later edits
+  to the ISP outcomes don't change a filed report). The sponsor's columns are
+  never overwritten.
+- Code: `lib/quarterly-pc-review.js`, `get-quarterly-pc-review.js`,
+  `save-quarterly-pc-review.js` (actions save / preview / finalize /
+  download).
+
 ### Monthly Checklist (fifth process — per location, not per resident)
 
 One shared 12-item checklist template, one Notion row per Location +
