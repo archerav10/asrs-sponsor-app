@@ -117,3 +117,9 @@
   # cycle folders, staff Training folders), before the 9:30 checks and
   # digest read Notion.
   schedule = "15 7 * * *"
+
+[functions."check-quarterly-progress"]
+  # 9:30am US/Eastern daily (EDT-pinned like check-report-status) — texts
+  # a home's sponsors when a resident's Quarterly Progress opens (the day
+  # after a quarter ends) and a reminder on day 7 if it isn't submitted.
+  schedule = "30 13 * * *"
