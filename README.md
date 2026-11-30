@@ -42,6 +42,7 @@ workflow as your other portals.
 | `MAR_DB_ID` | `7dbf6757-dd9b-4c7c-ad78-168c745ed555` |
 | `MAR_PERIODS_DB_ID` | `9b81d8e5-141b-4ffc-8616-bc2743d0f1e8` |
 | `MAR_DUE_DATE_OFFSET_DAYS` | Optional — days before end-of-month the MAR Review due date lands. Unset or `0` = end of month (current default). |
+| `ISP_OUTCOMES_DB_ID` | `428ff13f-62f9-8143-9816-000b0edf61c7` (ISP Outcomes, the rows of the quarterly review) |
 | `SERIOUS_INCIDENT_DB_ID` | `3a0ff13f-62f9-8032-b076-000b0cec3fbb` |
 | `LOCATION_CODES_DB_ID` | `4bf686f3-056b-49c3-925c-a321a2c78591` |
 | `ADMIN_ACCOUNTS_DB_ID` | `725e633a-e593-4352-8a66-29954e9d7b71` |
@@ -1028,6 +1029,51 @@ doesn't already have an Annual Planning cycle.
   year apart between cycles) is already unambiguous. Also flagged in the
   weekly admin digest (`checkQuarterlyReporting` in
   `lib/admin-digest-check.js`) alongside the current cycle's own line.
+
+#### ISP Outcomes (step 1 of the in-app Quarterly Person-Centered Review)
+
+Groundwork for building the **Quarterly Progress Report** (ASRS-620-04,
+Quarterly Person-Centered Review with Satisfaction Survey) in the app
+instead of uploading it. Planned flow: when a quarter ends, the sponsor or
+liaison app asks the sponsor about the resident's goals (status + a short
+progress description, due 10 days after the quarter ends, no signature);
+admin then completes the rest of the report on the dashboard, signs it, and
+the app files the PDF to the resident's Quarterly Report folder and marks
+the slot done. One review per
+resident per service.
+
+**What's built so far: the ISP outcomes list.** On a resident's Annual
+Planning screen (any service), the **ISP outcomes (quarterly review)** panel
+holds one row per row of the form for the current ISP year:
+
+- **Section:** Desired Outcome, Risk (Identified/Potential) or Routine
+  Supports (the page 2 checkboxes, with "List other" text for the three
+  Other boxes); outcome statement; start and end dates (default to the ISP
+  year).
+- **Ask the sponsor about this each quarter** (on by default for desired
+  outcomes) and **What the sponsor sees**, which can be filled from one of
+  the resident's current daily note goals (Text questions; the key is kept
+  in Linked Question Key) and then edited. Blank shows the outcome
+  statement.
+- Edit, reorder (within a section) and remove (unticks Active).
+- **Copy last year's outcomes** appears when this ISP year has none and
+  last year had some; each row's dates move forward a year.
+- **ISP ID#** (the person's ID for "This ISP belongs to … ID#"), saved as
+  **ISP ID** on the Resident Annual Planning row.
+
+The ISP year is the Annual Planning record's stored Effective Date (saved
+on each row as **ISP Start**), the same anchor Quarterly Reporting's
+quarters use, so each year keeps its own list. The panel never rolls the
+cycle. `lib/isp-outcomes.js`, `get-isp-outcomes.js`, `save-isp-outcomes.js`
+(actions: save, remove, move, copyPrevious, setIspId; every change is
+checked against the location, resident, service and ISP year).
+
+**Notion:** **ISP Outcomes** (`ISP_OUTCOMES_DB_ID`, under Longstreet
+Dashboard): Outcome Statement (title), Section, Location, Resident
+Initials, Service, ISP Start, Start Date, End Date, Risk Type, Routine
+Supports (multi-select), Other Routine Support/Medical/Behavioral Detail,
+Ask Sponsor, Sponsor Wording, Linked Question Key, Order, Active. Resident
+Annual Planning gets **ISP ID** (text).
 
 ### Monthly Checklist (fifth process — per location, not per resident)
 

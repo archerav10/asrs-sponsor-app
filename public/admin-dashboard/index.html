@@ -195,6 +195,33 @@
   .isp-staff { border-top: 1px solid #EEE; padding: 10px 0; }
   .isp-staff:first-of-type { border-top: 0; }
   .isp-staff-name { font-weight: 600; margin: 0 0 2px; }
+  .ispo-id { margin: 0 0 12px; }
+  .ispo-id label { font-weight: 600; font-size: 14px; }
+  .ispo-id input[type="text"] { flex: 1; min-width: 140px; padding: 8px 10px; font-size: 14px; }
+  .ispo-copy { background: #F4F8F5; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+  .ispo-copy .help-text { margin: 0 0 8px; }
+  .ispo-copy button.nn-btn, .ispo-panel button.nn-btn { width: auto; margin: 0; padding: 8px 12px; font-size: 13px; font-weight: 600; background: #fff; color: #555; border: 1px solid #999; border-radius: 6px; }
+  .ispo-section { border-top: 1px solid #EEE; padding: 12px 0 4px; }
+  .ispo-section-title { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #666; margin: 0 0 8px; }
+  .ispo-row { border: 1px solid #E6E3DA; border-radius: 8px; padding: 10px 12px; margin: 0 0 8px; }
+  .ispo-statement { font-weight: 600; margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ispo-meta { font-size: 13px; color: #666; margin: 0 0 4px; }
+  .ispo-ask { font-size: 13px; color: #888; margin: 0 0 8px; overflow-wrap: anywhere; }
+  .ispo-ask.on { color: #1B7A3D; }
+  .ispo-panel button.ispo-add { margin: 2px 0 8px; color: var(--forest); border-color: var(--forest); }
+  .ispo-form { border: 1px solid var(--forest); border-radius: 8px; padding: 12px; margin: 0 0 8px; background: #FBFCFA; }
+  .ispo-field { margin: 0 0 10px; }
+  .ispo-field > label { display: block; font-weight: 600; font-size: 14px; margin: 0 0 4px; }
+  .ispo-field textarea, .ispo-field select, .ispo-field input[type="date"] { padding: 9px 10px; font-size: 15px; }
+  .ispo-dates { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ispo-dates .ispo-field { flex: 1 1 160px; }
+  .ispo-supports { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 12px; }
+  .ispo-check { font-size: 14px; display: flex; gap: 6px; align-items: flex-start; }
+  .ispo-check input { margin-top: 3px; }
+  .ispo-other { grid-column: 1 / -1; padding: 7px 10px !important; font-size: 14px !important; }
+  .ispo-ask-toggle { margin: 4px 0 10px; font-weight: 600; }
+  .ispo-askbox { padding-left: 4px; }
+  .ispo-panel button.ispo-primary { background: var(--forest); color: #fff; border-color: var(--forest); }
   .isp-revise { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #DDD; font-size: 13px; }
   /* QI & RM */
   #qi-tab-content [hidden] { display: none !important; }
@@ -1913,6 +1940,295 @@
     });
   }
 
+  // ISP Outcomes: the rows of the Quarterly Person-Centered Review
+  // (ASRS-620-04) for this resident + service + ISP year. "Ask sponsor"
+  // rows are the goals the sponsor/liaison app asks about each quarter.
+  // Every Notion value is built with textContent.
+  function renderIspOutcomesPanel(container) {
+    const box = document.createElement('div');
+    box.className = 'isp-panel ispo-panel';
+    const h = document.createElement('h3');
+    h.textContent = 'ISP outcomes (quarterly review)';
+    box.appendChild(h);
+    const body = document.createElement('div');
+    body.appendChild(Object.assign(document.createElement('p'), { className: 'loading-text', textContent: 'Loading…' }));
+    box.appendChild(body);
+    container.appendChild(box);
+    const ctx = { location: currentAnnualLocation, resident: currentAnnualResident, service: currentAnnualService };
+    let state = null;
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+    function smallBtn(text, onClick) {
+      const b = el('button', 'nn-btn', text);
+      b.type = 'button';
+      b.addEventListener('click', onClick);
+      return b;
+    }
+    function showError(msg) { setError('annual-detail-error', msg || ''); }
+
+    async function save(payload, button) {
+      showError('');
+      if (button) button.disabled = true;
+      try {
+        const res = await apiFetch('/save-isp-outcomes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({ location: ctx.location, resident: ctx.resident, service: ctx.service, ispStart: state.ispStart }, payload))
+        });
+        if (res.outcomes) state.outcomes = res.outcomes;
+        if (res.ispId !== undefined) state.ispId = res.ispId;
+        return true;
+      } catch (e) {
+        showError(e.message);
+        if (button) button.disabled = false;
+        return false;
+      }
+    }
+
+    function load() {
+      apiFetch('/get-isp-outcomes?location=' + encodeURIComponent(ctx.location) + '&resident=' + encodeURIComponent(ctx.resident) + '&service=' + encodeURIComponent(ctx.service)).then(function (data) {
+        state = data;
+        render();
+      }).catch(function (e) {
+        body.innerHTML = '';
+        body.appendChild(el('p', 'error-text', 'ISP outcomes couldn\'t load: ' + e.message)).style.display = 'block';
+      });
+    }
+
+    function render(openFormFor) {
+      body.innerHTML = '';
+      if (!state.hasCycle) {
+        body.appendChild(el('p', 'help-text', 'Start this resident\'s cycle (Step 1) to set up the ISP outcomes for quarterly reviews.'));
+        return;
+      }
+      const intro = el('p', 'help-text');
+      intro.style.margin = '0 0 10px';
+      intro.textContent = 'ISP year ' + formatDate(state.ispStart) + ' – ' + formatDate(state.ispEnd) +
+        '. These are the rows on the quarterly review (ASRS-620-04). Goals marked "Asked of sponsor" are what the sponsor answers each quarter.';
+      body.appendChild(intro);
+
+      // ISP ID#
+      const idRow = el('div', 'ap-step-actions ispo-id');
+      const idLabel = el('label', '', 'ISP ID#');
+      const idInput = document.createElement('input');
+      idInput.type = 'text';
+      idInput.value = state.ispId || '';
+      idInput.maxLength = 100;
+      idInput.id = 'ispo-id-input';
+      idLabel.htmlFor = idInput.id;
+      const idSave = smallBtn('Save ID#', async function () {
+        if (await save({ action: 'setIspId', ispId: idInput.value }, idSave)) {
+          idSave.disabled = false;
+          idSave.textContent = 'Saved';
+          setTimeout(function () { idSave.textContent = 'Save ID#'; }, 1500);
+        }
+      });
+      idRow.appendChild(idLabel);
+      idRow.appendChild(idInput);
+      idRow.appendChild(idSave);
+      body.appendChild(idRow);
+
+      if (!state.outcomes.length && state.previousCount) {
+        const copyRow = el('div', 'ispo-copy');
+        copyRow.appendChild(el('p', 'help-text', 'Last ISP year (' + formatDate(state.previousIspStart) + ') has ' + state.previousCount + ' outcome' + (state.previousCount === 1 ? '' : 's') + '. Copy them here to start from, then edit what changed.'));
+        const copyBtn = smallBtn('Copy last year\'s outcomes', async function () {
+          if (await save({ action: 'copyPrevious' }, copyBtn)) render();
+        });
+        copyRow.appendChild(copyBtn);
+        body.appendChild(copyRow);
+      }
+
+      state.sections.forEach(function (section) {
+        const items = state.outcomes.filter(function (o) { return o.section === section; });
+        const sec = el('div', 'ispo-section');
+        sec.appendChild(el('p', 'ispo-section-title', section === 'Desired Outcome' ? 'Desired outcomes' : section === 'Risk' ? 'Risks' : 'Routine supports'));
+        if (!items.length) sec.appendChild(el('p', 'empty-text', 'None yet.'));
+        items.forEach(function (o, i) {
+          if (openFormFor === o.id) { sec.appendChild(form(o)); return; }
+          sec.appendChild(row(o, i, items.length));
+        });
+        if (openFormFor === 'new:' + section) sec.appendChild(form({ section: section }));
+        else {
+          const add = smallBtn('+ Add ' + (section === 'Desired Outcome' ? 'outcome' : section === 'Risk' ? 'risk' : 'routine supports'), function () { showError(''); render('new:' + section); });
+          add.classList.add('ispo-add');
+          sec.appendChild(add);
+        }
+        body.appendChild(sec);
+      });
+    }
+
+    function row(o, i, count) {
+      const r = el('div', 'ispo-row');
+      const title = o.section === 'Routine Supports'
+        ? o.routineSupports.map(function (s) { return o.otherText[s] ? s + ' (' + o.otherText[s] + ')' : s; }).join(', ')
+        : o.statement;
+      r.appendChild(el('p', 'ispo-statement', title));
+      const meta = [];
+      if (o.section === 'Routine Supports' && o.statement && o.statement !== 'Routine supports') meta.push(o.statement);
+      if (o.riskType) meta.push(o.riskType + ' risk');
+      if (o.startDate || o.endDate) meta.push(formatDate(o.startDate) + ' – ' + formatDate(o.endDate));
+      if (meta.length) r.appendChild(el('p', 'ispo-meta', meta.join(' · ')));
+      const ask = el('p', 'ispo-ask' + (o.askSponsor ? ' on' : ''));
+      ask.textContent = o.askSponsor ? 'Asked of sponsor: “' + (o.sponsorWording || o.statement) + '”' : 'Not asked of sponsor (admin completes)';
+      r.appendChild(ask);
+      const actions = el('div', 'ap-step-actions');
+      actions.appendChild(smallBtn('Edit', function () { showError(''); render(o.id); }));
+      if (i > 0) actions.appendChild(smallBtn('↑', async function (e) { if (await save({ action: 'move', id: o.id, dir: -1 }, e.target)) render(); }));
+      if (i < count - 1) actions.appendChild(smallBtn('↓', async function (e) { if (await save({ action: 'move', id: o.id, dir: 1 }, e.target)) render(); }));
+      actions.appendChild(smallBtn('Remove', async function (e) {
+        if (!window.confirm('Remove this from ' + ctx.resident + '\'s ISP outcomes? It stays on file in Notion but won\'t appear on new quarterly reviews.')) return;
+        if (await save({ action: 'remove', id: o.id }, e.target)) render();
+      }));
+      r.appendChild(actions);
+      return r;
+    }
+
+    function field(labelText, input, help) {
+      const wrap = el('div', 'ispo-field');
+      const label = el('label', '', labelText);
+      if (!input.id) input.id = 'ispo-f-' + Math.random().toString(36).slice(2);
+      label.htmlFor = input.id;
+      wrap.appendChild(label);
+      wrap.appendChild(input);
+      if (help) wrap.appendChild(el('p', 'help-text', help));
+      return wrap;
+    }
+
+    function form(o) {
+      const isNew = !o.id;
+      const f = el('div', 'ispo-form');
+      const section = o.section;
+
+      const statement = document.createElement('textarea');
+      statement.rows = 3;
+      statement.value = o.statement && o.statement !== 'Routine supports' ? o.statement : '';
+      if (section !== 'Routine Supports') f.appendChild(field(section === 'Risk' ? 'Risk' : 'Outcome statement (as written in the ISP)', statement));
+
+      let riskSel = null;
+      if (section === 'Risk') {
+        riskSel = document.createElement('select');
+        ['', 'Identified', 'Potential'].forEach(function (v) { const op = el('option', '', v ? v + ' risk' : 'Choose…'); op.value = v; riskSel.appendChild(op); });
+        riskSel.value = o.riskType || '';
+        f.appendChild(field('Risk type', riskSel));
+      }
+
+      const checks = {};
+      const others = {};
+      if (section === 'Routine Supports') {
+        const grid = el('div', 'ispo-supports');
+        state.routineSupports.forEach(function (s) {
+          const lab = el('label', 'ispo-check');
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = (o.routineSupports || []).indexOf(s) !== -1;
+          checks[s] = cb;
+          lab.appendChild(cb);
+          lab.appendChild(document.createTextNode(' ' + s));
+          grid.appendChild(lab);
+          if (/^Other /.test(s)) {
+            const t = document.createElement('input');
+            t.type = 'text';
+            t.placeholder = 'List other';
+            t.value = (o.otherText || {})[s] || '';
+            t.className = 'ispo-other';
+            t.style.display = cb.checked ? '' : 'none';
+            cb.addEventListener('change', function () { t.style.display = cb.checked ? '' : 'none'; });
+            others[s] = t;
+            grid.appendChild(t);
+          }
+        });
+        const wrap = el('div', 'ispo-field');
+        wrap.appendChild(el('label', '', 'Select current routine supports'));
+        wrap.appendChild(grid);
+        f.appendChild(wrap);
+        statement.rows = 2;
+        f.appendChild(field('Note (optional)', statement));
+      }
+
+      const dates = el('div', 'ispo-dates');
+      const start = document.createElement('input');
+      start.type = 'date';
+      start.value = o.startDate || state.ispStart;
+      const end = document.createElement('input');
+      end.type = 'date';
+      end.value = o.endDate || state.ispEnd;
+      dates.appendChild(field('Start date', start));
+      dates.appendChild(field('End date', end));
+      f.appendChild(dates);
+
+      const askLab = el('label', 'ispo-check ispo-ask-toggle');
+      const ask = document.createElement('input');
+      ask.type = 'checkbox';
+      ask.checked = isNew ? section === 'Desired Outcome' : !!o.askSponsor;
+      askLab.appendChild(ask);
+      askLab.appendChild(document.createTextNode(' Ask the sponsor about this each quarter'));
+      f.appendChild(askLab);
+
+      const askBox = el('div', 'ispo-askbox');
+      let goalSel = null;
+      if (state.dailyNoteGoals && state.dailyNoteGoals.length) {
+        goalSel = document.createElement('select');
+        const none = el('option', '', 'Not linked to a daily note goal');
+        none.value = '';
+        goalSel.appendChild(none);
+        state.dailyNoteGoals.forEach(function (g) { const op = el('option', '', g.text); op.value = g.key; goalSel.appendChild(op); });
+        goalSel.value = o.linkedQuestionKey || '';
+        if (o.linkedQuestionKey && goalSel.value !== o.linkedQuestionKey) {
+          const old = el('option', '', 'Linked goal ' + o.linkedQuestionKey + ' (no longer on the current daily note)');
+          old.value = o.linkedQuestionKey;
+          goalSel.appendChild(old);
+          goalSel.value = o.linkedQuestionKey;
+        }
+        askBox.appendChild(field('Daily note goal', goalSel, 'Choosing one fills in the wording below, which you can edit.'));
+      }
+      const wording = document.createElement('textarea');
+      wording.rows = 2;
+      wording.value = o.sponsorWording || '';
+      wording.placeholder = 'Leave blank to show the outcome statement';
+      askBox.appendChild(field('What the sponsor sees', wording));
+      if (goalSel) {
+        goalSel.addEventListener('change', function () {
+          const g = state.dailyNoteGoals.find(function (x) { return x.key === goalSel.value; });
+          if (g) wording.value = g.text;
+        });
+      }
+      askBox.style.display = ask.checked ? '' : 'none';
+      ask.addEventListener('change', function () { askBox.style.display = ask.checked ? '' : 'none'; });
+      f.appendChild(askBox);
+
+      const actions = el('div', 'ap-step-actions');
+      const saveBtn = smallBtn(isNew ? 'Add' : 'Save', async function () {
+        const outcome = {
+          id: o.id,
+          section: section,
+          statement: statement.value,
+          riskType: riskSel ? riskSel.value : '',
+          routineSupports: Object.keys(checks).filter(function (s) { return checks[s].checked; }),
+          otherText: Object.keys(others).reduce(function (m, s) { m[s] = others[s].value; return m; }, {}),
+          startDate: start.value,
+          endDate: end.value,
+          askSponsor: ask.checked,
+          sponsorWording: ask.checked ? wording.value : '',
+          linkedQuestionKey: ask.checked && goalSel ? goalSel.value : ''
+        };
+        if (await save({ action: 'save', outcome: outcome }, saveBtn)) render();
+      });
+      saveBtn.classList.add('ispo-primary');
+      actions.appendChild(saveBtn);
+      actions.appendChild(smallBtn('Cancel', function () { showError(''); render(); }));
+      f.appendChild(actions);
+      setTimeout(function () { (section === 'Routine Supports' ? f.querySelector('input') : statement).focus(); }, 0);
+      return f;
+    }
+
+    load();
+  }
+
   async function loadAnnualDetail() {
     document.getElementById('annual-detail-title').textContent = currentAnnualResident;
     document.getElementById('annual-detail-meta').textContent = currentAnnualLocation + ' — ' + currentAnnualService;
@@ -1951,7 +2267,7 @@
           link.style.marginTop = '8px';
           bannerEl.appendChild(link);
         }
-        if (record) renderIspPanel(bodyEl);
+        if (record) { renderIspPanel(bodyEl); renderIspOutcomesPanel(bodyEl); }
         return;
       }
 
@@ -1962,7 +2278,7 @@
         strong.textContent = formatDate(windowState.windowOpenDate);
         bannerEl.appendChild(strong);
         bannerEl.appendChild(document.createTextNode('.'));
-        if (record) renderIspPanel(bodyEl);
+        if (record) { renderIspPanel(bodyEl); renderIspOutcomesPanel(bodyEl); }
         return;
       }
 
@@ -1973,7 +2289,7 @@
       renderSetupSection(bodyEl, record, windowState);
 
       if (!record || !record.folderUrl) {
-        if (record) renderIspPanel(bodyEl);
+        if (record) { renderIspPanel(bodyEl); renderIspOutcomesPanel(bodyEl); }
         return; // Steps need the folder set up first.
       }
 
@@ -2003,6 +2319,7 @@
       });
       bodyEl.appendChild(finalizeBtn);
       renderIspPanel(bodyEl);
+      renderIspOutcomesPanel(bodyEl);
     } catch (e) {
       document.getElementById('annual-detail-banner').textContent = '';
       setError('annual-detail-error', e.message);

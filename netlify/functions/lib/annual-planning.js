@@ -170,6 +170,9 @@ function recordFromPage(page) {
     finalized: !!page.properties['Finalized'].checkbox,
     finalizedDate: getPlainText(page.properties['Finalized Date']),
     finalizedBy: getPlainText(page.properties['Finalized By']),
+    // The person's ID# for "This ISP belongs to … ID#" on the quarterly
+    // review (ASRS-620-04). Optional; set on the ISP Outcomes panel.
+    ispId: getPlainText(page.properties['ISP ID']) || '',
     steps: {}
   };
   STEPS.forEach(function (step) {
