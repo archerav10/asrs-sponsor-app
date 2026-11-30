@@ -1039,8 +1039,8 @@ liaison app asks the sponsor about the resident's goals (status + a short
 progress description, due 10 days after the quarter ends, no signature);
 admin then completes the rest of the report on the dashboard, signs it, and
 the app files the PDF to the resident's Quarterly Report folder and marks
-the slot done. The quarterly request is tracked in the dashboard's
-Checklists tab. One review per resident per service.
+the slot done. One review per
+resident per service.
 
 **What's built so far: the ISP outcomes list.** On a resident's Annual
 Planning screen (any service), the **ISP outcomes (quarterly review)** panel
