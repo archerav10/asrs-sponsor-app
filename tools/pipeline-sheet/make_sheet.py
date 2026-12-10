@@ -10,7 +10,8 @@ plan.json (built from the Notion Outreach List and Referrals; see README.md):
   "due":       [{"name": "", "lane": "Clients", "action": "", "phone": ""}],
   "new":       [{"name": "", "lane": "DSPs", "action": "", "ask": "", "phone": ""}],
   "sponsors":  [{"name": "", "action": "", "phone": ""}],
-  "candidates":[{"id": "D-004", "lane": "DSPs", "status": "Screening"}]
+  "candidates":[{"id": "D-004", "lane": "DSPs", "status": "Screening"}],
+  "alerts":    {"total": 0, "csbs": 0, "week": 0}   # SC vacancy-alert sign-ups (optional)
 }
 No names or health details of people receiving services or applicants: candidates are IDs or initials only.
 """
@@ -123,6 +124,16 @@ def front(plan, story, W):
         rows.append([P(f"<b>{lane}</b>")] + [P(str(s.get(k, 0))) for k in
                                              ("not_started", "working", "active", "due", "open")])
     story.append(grid(rows, [W * 0.2] + [W * 0.16] * 5))
+    al = plan.get("alerts")
+    if al is not None:
+        bell = Table([[P(f'<b>Vacancy alert sign-ups:</b>&nbsp; <font size="12"><b>{al.get("total", 0)}</b></font> SCs '
+                         f'across {al.get("csbs", 0)} CSBs&nbsp;&nbsp;\u00b7&nbsp;&nbsp;<b>+{al.get("week", 0)}</b> this week'
+                         '&nbsp;&nbsp;\u00b7&nbsp;&nbsp;New today: ______', "body")]], colWidths=[W])
+        bell.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), TINT), ("BOX", (0, 0), (-1, -1), 0.6, RULE),
+                                  ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                                  ("LEFTPADDING", (0, 0), (-1, -1), 6)]))
+        story.append(Spacer(1, 4))
+        story.append(bell)
 
     # 2 Due
     story.append(heading(2, "Follow up: due today or overdue", "warm first · do these before anything new"))
