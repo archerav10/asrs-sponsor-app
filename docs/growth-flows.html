@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASRS growth system flows</title>
+<meta name="claude:search" content="A set of route-map diagrams that show how a small residential services provider's daily pipeline system moves information: text messages and a form feed a daily activity log, and referrals move through status stages to a result. Drawn like a transit line map with stations, branches and status markers for what is live and what is planned.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm technical explainer for the person who runs the system
+   IDEA a transit authority's line map: each process is a route, each step a station
+   PICTURE route maps drawn in SVG, the daily-log map large on a deep green field
+   COLOUR deep green #00463c, lime-white #e6f5c8, white, coral #ff6f59 for what needs action
+   TYPE Inter Tight 700 for titles, Inter for text
+   LAYOUT title and the big map across the top; each later route full width with its notes beside or below; phones scroll the map sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1714);--ink:light-dark(#0d1f1b,#e6efec);--muted:light-dark(#4a5d58,#a9bcb6);--rule:light-dark(#d7e2de,#24372f);--route:light-dark(#00463c,#7fd6b5);--off:light-dark(#9aaaa5,#5d706a);--coral:#ff6f59;--panel:light-dark(#f2f7f4,#11221d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px)}
+p{margin:.6em 0;max-width:70ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#00463c;color:#e6f5c8}
+.hero p{color:#e6f5c8;font-size:17px}
+.hero .lead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:28px}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.sw{width:28px;height:0;border-top:5px solid currentColor;display:inline-block}
+.sw.d{border-top-style:dashed}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.map{display:block;width:100%;height:auto;min-width:780px}
+.hero .map text{fill:#e6f5c8}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;border:1px solid var(--rule);font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{border-color:var(--route);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+section+section{border-top:1px solid var(--rule)}
+.head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;margin-bottom:8px}
+.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.live{background:var(--route);color:var(--bg)}
+.todo{background:var(--coral);color:#1a0d0a}
+.plan{border:1.5px dashed var(--muted);color:var(--muted)}
+figure{margin:20px 0 0}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px;max-width:80ch}
+.map text{fill:var(--ink);font:500 13px Inter,sans-serif}
+.map .n{font-weight:700;font-size:14px}
+.map .s{fill:var(--muted);font-size:12px;font-weight:400}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px 32px;margin-top:24px}
+.card{background:var(--panel);border-radius:10px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p,.card li{font-size:15px}
+.card ul{margin:6px 0 0;padding-left:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:14px}
+code{font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);padding:2px 6px;border-radius:5px;white-space:nowrap}
+.sms{font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--route);color:var(--bg);padding:12px 16px;border-radius:16px 16px 16px 4px;display:inline-block;overflow-wrap:anywhere;max-width:100%}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:20px}
+.rung{padding:14px 16px;background:var(--panel);border-top:5px solid var(--route)}
+.rung b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:18px}
+.rung span{font-size:14px;color:var(--muted)}
+.rung:nth-child(1){border-top-color:color-mix(in srgb,var(--route) 35%,transparent)}
+.rung:nth-child(2){border-top-color:color-mix(in srgb,var(--route) 60%,transparent)}
+.rung:nth-child(3){border-top-color:color-mix(in srgb,var(--route) 80%,transparent)}
+.hint{font-size:13px;color:var(--muted)}
+@media(max-width:900px){.hero .lead{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ladder{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:2px 0}}
+@media(prefers-reduced-motion:no-preference){.tok{animation:ride 7s linear infinite}}
+@keyframes ride{from{offset-distance:0%}to{offset-distance:100%}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<div class="lead">
+<div>
+<h1>How your daily pipeline time turns into numbers</h1>
+</div>
+<div>
+<p>Three ways to log your day all end in one row per date in the Growth Activity Log. That row feeds the weekly totals and charts on the ASRS Growth page.</p>
+<div class="key"><span><i class="sw"></i>Live now</span><span><i class="sw d"></i>Planned or needs your step</span></div>
+</div>
+</div>
+<div class="scroll">
+<svg class="map" viewBox="0 0 960 330" role="img" aria-label="Route map: text LOG, the Log my day form, and the paper sheet all merge into the Growth Activity Log, which then feeds weekly totals, time-by-lane charts and the Growth 20 check.">
+<g fill="none" stroke-width="7" stroke-linecap="round">
+<path id="r1" d="M30 60 H330 C420 60 420 165 510 165" stroke="#e6f5c8"/>
+<path d="M30 165 H510" stroke="#e6f5c8" stroke-dasharray="14 10"/>
+<path d="M30 270 H330 C420 270 420 165 510 165" stroke="#e6f5c8" stroke-dasharray="14 10" opacity=".7"/>
+<path d="M510 165 C600 165 600 60 690 60 H930" stroke="#e6f5c8"/>
+<path d="M510 165 H930" stroke="#e6f5c8"/>
+<path d="M510 165 C600 165 600 270 690 270 H930" stroke="#e6f5c8"/>
+</g>
+<g fill="#00463c" stroke="#e6f5c8" stroke-width="5">
+<circle cx="30" cy="60" r="10"/><circle cx="30" cy="165" r="10"/><circle cx="30" cy="270" r="10"/>
+<circle cx="930" cy="60" r="10"/><circle cx="930" cy="165" r="10"/><circle cx="930" cy="270" r="10"/>
+</g>
+<circle cx="510" cy="165" r="22" fill="#e6f5c8"/>
+<circle cx="510" cy="165" r="11" fill="#ff6f59"/>
+<circle class="tok" r="7" fill="#ff6f59" style="offset-path:path('M30 60 H330 C420 60 420 165 510 165')"/>
+<text x="52" y="44" class="n">Text LOG</text><text x="52" y="88" class="s">to (804) 277-4860 · live</text>
+<text x="52" y="149" class="n">Log my day form</text><text x="52" y="193" class="s">needs its questions added</text>
+<text x="52" y="254" class="n">Paper sheet ASRS-GRW-04</text><text x="52" y="298" class="s">copy it into the form or a text</text>
+<text x="510" y="122" class="n" text-anchor="middle">Growth Activity Log</text>
+<text x="510" y="214" class="s" text-anchor="middle">one row per date</text>
+<text x="908" y="44" class="n" text-anchor="end">This week · Weekly totals</text><text x="908" y="88" class="s" text-anchor="end">sums of minutes and counts</text>
+<text x="908" y="149" class="n" text-anchor="end">Time by lane charts</text><text x="908" y="193" class="s" text-anchor="end">Clients · DSPs · Sponsors · Story</text>
+<text x="908" y="254" class="n" text-anchor="end">Growth 20 met</text><text x="908" y="298" class="s" text-anchor="end">20+ minutes that day</text>
+</svg>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#text">LOG text route</a><a href="#form">Form merge</a><a href="#referrals">Referral pipeline</a><a href="#ladder">Contact ladder</a>
+</nav>
+
+<main>
+<section class="band" id="text"><div class="wrap">
+<div class="head"><h2>A LOG text is checked twice, then added to today's row</h2><span class="chip live">Live</span><span class="chip todo">Needs Command Center filter</span></div>
+<p>Every text to (804) 277-4860 goes to two places. The Growth Log workflow only acts on texts that start with LOG and come from your cell. Command Center should skip LOG texts once you add its filter.</p>
+<figure>
+<div class="scroll">
+<svg class="map" viewBox="0 0 1000 400" role="img" aria-label="A text reaches Twilio and splits. The Command Center line will skip LOG texts after its filter is added. The Growth Log line checks the text starts with LOG, checks the sender, reads the tokens, finds today's row, and adds to it or creates it.">
+<g fill="none" stroke-width="6" stroke-linecap="round">
+<path d="M50 80 H800" stroke="var(--off)"/>
+<path d="M200 80 C270 80 270 250 340 250 H930" stroke="var(--route)"/>
+<path d="M580 80 V160" stroke="var(--coral)" stroke-dasharray="8 7"/>
+<path d="M390 250 V340" stroke="var(--off)" stroke-dasharray="8 7"/>
+<path d="M525 250 V340" stroke="var(--off)" stroke-dasharray="8 7"/>
+</g>
+<g stroke-width="4" fill="var(--bg)">
+<circle cx="50" cy="80" r="9" stroke="var(--route)"/>
+<circle cx="200" cy="80" r="11" stroke="var(--route)"/>
+<circle cx="400" cy="80" r="9" stroke="var(--off)"/>
+<circle cx="580" cy="80" r="9" stroke="var(--coral)"/>
+<circle cx="800" cy="80" r="9" stroke="var(--off)"/>
+<circle cx="390" cy="250" r="9" stroke="var(--route)"/>
+<circle cx="525" cy="250" r="9" stroke="var(--route)"/>
+<circle cx="660" cy="250" r="9" stroke="var(--route)"/>
+<circle cx="795" cy="250" r="9" stroke="var(--route)"/>
+<circle cx="930" cy="250" r="13" stroke="var(--route)" fill="var(--route)"/>
+</g>
+<text x="50" y="58" class="n" text-anchor="middle">Your phone</text>
+<text x="200" y="58" class="n" text-anchor="middle">Twilio</text><text x="186" y="110" class="s" text-anchor="end">(804) 277-4860</text>
+<text x="400" y="58" class="n" text-anchor="middle">Command Center Zap</text><text x="400" y="110" class="s" text-anchor="middle">classic Zap, unchanged</text>
+<text x="580" y="58" class="n" text-anchor="middle">Filter: not LOG</text><text x="596" y="128" class="s">you add this step</text>
+<text x="580" y="184" class="s" text-anchor="middle">LOG texts stop here</text>
+<text x="800" y="58" class="n" text-anchor="middle">Command Center</text><text x="800" y="110" class="s" text-anchor="middle">normal texts, as today</text>
+<text x="390" y="228" class="n" text-anchor="middle">Starts with LOG?</text>
+<text x="525" y="228" class="n" text-anchor="middle">From your cell?</text>
+<text x="660" y="228" class="n" text-anchor="middle">Read the tokens</text>
+<text x="795" y="228" class="n" text-anchor="middle">Find today's row</text><text x="795" y="280" class="s" text-anchor="middle">New York date</text>
+<text x="930" y="228" class="n" text-anchor="middle">Growth Log</text><text x="930" y="280" class="s" text-anchor="middle">add to it, or</text><text x="930" y="296" class="s" text-anchor="middle">create it</text>
+<text x="390" y="362" class="s" text-anchor="middle">No: ignored</text>
+<text x="525" y="362" class="s" text-anchor="middle">No: ignored</text>
+<text x="282" y="170" class="s">Growth Log workflow</text>
+</svg>
+</div>
+<figcaption>Grey: the existing Command Center path. Green: the new Growth Log workflow, tested and switched on. Coral: the filter you still need to add to the classic Zap.</figcaption>
+</figure>
+
+<div class="cols">
+<div>
+<h3>What one text becomes</h3>
+<p class="sms">LOG C15 D10 conv2 ref1 story called 3 SCs win: tour booked</p>
+<table class="stack" style="margin-top:12px">
+<thead><tr><th>Token</th><th>Goes to</th></tr></thead>
+<tbody>
+<tr><td><code>C15</code> <code>D10</code></td><td>Minutes – Clients +15, Minutes – DSPs +10, and both lanes ticked</td></tr>
+<tr><td><code>conv2</code> <code>ref1</code></td><td>Conversations +2, Referrals received +1</td></tr>
+<tr><td><code>story</code></td><td>Story captured ✓</td></tr>
+<tr><td>called 3 SCs</td><td>What I did</td></tr>
+<tr><td><code>win:</code> tour booked</td><td>Win of the day</td></tr>
+<tr><td>the whole text</td><td>Raw texts, with the time it arrived</td></tr>
+</tbody></table>
+</div>
+<div class="card">
+<h3>All tokens</h3>
+<ul>
+<li><code>C</code> Clients · <code>D</code> DSPs · <code>S</code> Sponsors · <code>T</code> Storytelling &amp; Team, each with minutes</li>
+<li><code>new</code> new contacts · <code>fu</code> follow-ups · <code>conv</code> conversations</li>
+<li><code>mtg</code> meetings booked · <code>opt</code> SCs opted in · <code>ref</code> referrals</li>
+<li><code>story</code> and <code>told</code> tick the two checkboxes</li>
+</ul>
+<p>Tokens can be in any order and upper or lower case. A second text the same day adds to the same row.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="form"><div class="wrap">
+<div class="head"><h2>A form entry joins the day's row so there's one row per date</h2><span class="chip plan">Planned</span></div>
+<p>If you text in the morning and use the form at night, the form's row is folded into the text row: numbers are added together, text is appended and contacts are kept.</p>
+<figure>
+<div class="scroll">
+<svg class="map" viewBox="0 0 1000 250" role="img" aria-label="Form submission creates a row. If no other row has that date, it is kept and marked Form. If one does, the numbers and text are added into it and the form row is removed. Either way there is one row per day.">
+<g fill="none" stroke-width="6" stroke-linecap="round" stroke="var(--route)" stroke-dasharray="14 9">
+<path d="M50 125 H400"/>
+<path d="M400 125 C470 125 470 60 540 60 H760 C820 60 820 125 880 125"/>
+<path d="M400 125 C470 125 470 190 540 190 H760 C820 190 820 125 880 125"/>
+</g>
+<g stroke-width="4" fill="var(--bg)" stroke="var(--route)">
+<circle cx="50" cy="125" r="9"/><circle cx="220" cy="125" r="9"/><circle cx="400" cy="125" r="11"/>
+<circle cx="620" cy="60" r="9"/><circle cx="620" cy="190" r="9"/><circle cx="700" cy="190" r="9"/>
+<circle cx="880" cy="125" r="13" fill="var(--route)"/>
+</g>
+<text x="40" y="103" class="n">Log my day</text><text x="40" y="157" class="s">form, on your phone</text>
+<text x="220" y="103" class="n" text-anchor="middle">New row</text><text x="220" y="157" class="s" text-anchor="middle">no Source yet</text>
+<text x="400" y="103" class="n" text-anchor="middle">Same date?</text>
+<text x="620" y="38" class="n" text-anchor="middle">No: keep it</text><text x="620" y="90" class="s" text-anchor="middle">Source = Form</text>
+<text x="590" y="168" class="n" text-anchor="middle">Yes: add into it</text><text x="620" y="222" class="s" text-anchor="middle">sum, append, merge</text>
+<text x="725" y="222" class="n" text-anchor="start">then remove form row</text>
+<text x="902" y="121" class="n">One row</text><text x="902" y="139" class="n">per day</text>
+</svg>
+</div>
+<figcaption>Dashed because it isn't built yet. It can be built as soon as the form has its questions, so I can test it on a real form entry.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="referrals"><div class="wrap">
+<div class="head"><h2>Every referral moves along one line to a result</h2><span class="chip live">Notion live</span><span class="chip plan">Jotform route planned</span></div>
+<p>Referrals use an ID or initials only. Details about people receiving services and applicants stay out of Notion. Each referral links back to the contact or DSP partner it came from, so you can see which relationships produce results.</p>
+<figure>
+<div class="scroll">
+<svg class="map" viewBox="0 0 1000 360" role="img" aria-label="Contacts, DSP partners, the Jotform interest form and other sources merge into Referrals. A referral moves Received, Screening, Tour or interview, then ends at Accepted or Moved in or started, or at Not a fit or Withdrew.">
+<g fill="none" stroke-width="6" stroke-linecap="round">
+<path d="M40 50 H230 C290 50 290 180 340 180" stroke="var(--route)"/>
+<path d="M40 130 H200 C250 130 280 180 340 180" stroke="var(--route)"/>
+<path d="M40 230 H200 C250 230 280 180 340 180" stroke="var(--route)" stroke-dasharray="14 9"/>
+<path d="M40 310 H230 C290 310 290 180 340 180" stroke="var(--route)"/>
+<path d="M340 180 H740" stroke="var(--route)"/>
+<path d="M740 180 C785 180 785 90 830 90 H930" stroke="var(--route)"/>
+<path d="M740 180 C785 180 785 270 830 270 H930" stroke="var(--off)"/>
+</g>
+<g stroke-width="4" fill="var(--bg)">
+<circle cx="40" cy="50" r="9" stroke="var(--route)"/><circle cx="40" cy="130" r="9" stroke="var(--route)"/>
+<circle cx="40" cy="230" r="9" stroke="var(--route)"/><circle cx="40" cy="310" r="9" stroke="var(--route)"/>
+<circle cx="340" cy="180" r="14" stroke="var(--route)" fill="var(--route)"/>
+<circle cx="440" cy="180" r="9" stroke="var(--route)"/><circle cx="550" cy="180" r="9" stroke="var(--route)"/><circle cx="660" cy="180" r="9" stroke="var(--route)"/>
+<circle cx="850" cy="90" r="9" stroke="var(--route)"/><circle cx="930" cy="90" r="11" stroke="var(--route)" fill="var(--route)"/>
+<circle cx="850" cy="270" r="9" stroke="var(--off)"/><circle cx="930" cy="270" r="9" stroke="var(--off)"/>
+</g>
+<text x="60" y="34" class="n">Contacts</text><text x="60" y="76" class="s">SCs, case managers</text>
+<text x="60" y="114" class="n">DSP partners</text><text x="60" y="156" class="s">43 organizations</text>
+<text x="60" y="214" class="n">Jotform DSP/CNA form</text><text x="60" y="256" class="s">planned: creates a D-### row</text>
+<text x="60" y="294" class="n">Other channels</text><text x="60" y="336" class="s">walk-in, web, events</text>
+<text x="340" y="146" class="n" text-anchor="middle">Referrals</text><text x="340" y="216" class="s" text-anchor="middle">ID or initials</text>
+<text x="440" y="158" class="n" text-anchor="middle">Received</text>
+<text x="550" y="158" class="n" text-anchor="middle">Screening</text>
+<text x="660" y="158" class="n" text-anchor="middle">Tour or interview</text>
+<text x="850" y="68" class="n" text-anchor="middle">Accepted</text>
+<text x="930" y="124" class="n" text-anchor="end">Moved in or started</text>
+<text x="850" y="248" class="n" text-anchor="middle">Not a fit</text>
+<text x="930" y="302" class="n" text-anchor="end">Withdrew</text>
+</svg>
+</div>
+<figcaption>These are the statuses on the Results pipeline board. When you set a result date, Days to result fills in. A DSP referral that reaches "Moved in or started" counts as a hire for its partner.</figcaption>
+</figure>
+<div class="cols">
+<div class="card"><h3>What rolls up</h3><ul><li><b>Contacts:</b> Referral count, Last touch, Touches</li><li><b>DSP partners:</b> Applicants sent, Hires</li><li><b>Dashboard:</b> Results by channel, Days to result by lane</li></ul></div>
+<div class="card"><h3>Jotform route: what I need before building it</h3><ul><li>The Jotform HIPAA or account check (Zapier currently gets "not authorized")</li><li>What each <code>source</code> value on the form means</li><li>The email address for new-referral alerts</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="ladder"><div class="wrap">
+<div class="head"><h2>Each contact climbs a four-step ladder</h2><span class="chip live">Live</span></div>
+<p>The daily routine is a few touches that move contacts up one rung. The Progress ladder board shows where everyone is. Follow-ups due lists everyone whose next follow-up is today or earlier.</p>
+<div class="ladder">
+<div class="rung"><b>1 · Touch</b><span>first call, email or visit</span></div>
+<div class="rung"><b>2 · Active</b><span>talking, touched in the last 90 days</span></div>
+<div class="rung"><b>3 · Referral</b><span>they've sent someone</span></div>
+<div class="rung"><b>4 · Result</b><span>a move-in, hire or sponsor start</span></div>
+</div>
+<p class="hint">To log a touch, add the contact to that day's "Contacts touched". That updates their Last touch and Touches.</p>
+</div></section>
+</main>
+</body>
+</html>
