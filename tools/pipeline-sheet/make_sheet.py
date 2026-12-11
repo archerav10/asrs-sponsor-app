@@ -11,7 +11,8 @@ plan.json (built from the Notion Outreach List and Referrals; see README.md):
   "new":       [{"name": "", "lane": "DSPs", "action": "", "ask": "", "phone": ""}],
   "sponsors":  [{"name": "", "action": "", "phone": ""}],
   "candidates":[{"id": "D-004", "lane": "DSPs", "status": "Screening"}],
-  "alerts":    {"scs": 0, "week": 0, "today": 0, "others": 2}  # vacancy-alert sign-ups (optional)
+  "alerts":    {"scs": 0, "week": 0, "today": 0, "others": 2},  # vacancy-alert sign-ups (optional)
+  "packet":    {"office": "", "to": "", "address": "", "mailed": ""}  # CSB packet of the week (optional)
 }
 No names or health details of people receiving services or applicants: candidates are IDs or initials only.
 """
@@ -45,7 +46,7 @@ S = {
     "eyebrow": ParagraphStyle("e", fontName="Helvetica-Bold", fontSize=8, textColor=GREEN, leading=10),
     "title": ParagraphStyle("t", fontName="Helvetica-Bold", fontSize=21, textColor=INK, leading=24),
     "h": ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=12, textColor=GREEN, leading=15,
-                        spaceBefore=9, spaceAfter=4),
+                        spaceBefore=6, spaceAfter=3),
     "cell": ParagraphStyle("c", fontName="Helvetica", fontSize=8.5, textColor=INK, leading=10.5),
     "cellb": ParagraphStyle("cb", fontName="Helvetica-Bold", fontSize=8.5, textColor=INK, leading=10.5),
     "head": ParagraphStyle("hd", fontName="Helvetica-Bold", fontSize=8.5, textColor=INK, leading=10.5),
@@ -88,8 +89,8 @@ def grid(rows, widths, head=True, tint_rows=()):
     st = [
         ("GRID", (0, 0), (-1, -1), 0.6, RULE),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
         ("LEFTPADDING", (0, 0), (-1, -1), 5),
         ("RIGHTPADDING", (0, 0), (-1, -1), 5),
     ]
@@ -160,6 +161,23 @@ def front(plan, story, W):
             what += f'<br/><font color="#5b6b65">Ask: {esc(r["ask"])}</font>'
         rows.append([P(BOX), P(esc(r.get("name")), "cellb"), P(esc(r.get("lane"))), P(what), P(esc(r.get("phone"))), ""])
     story.append(grid(rows, widths))
+
+    pk = plan.get("packet")
+    if pk:
+        if pk.get("mailed"):
+            txt = (f'<b>Packet of the week:</b> mailed {esc(pk["mailed"])} to {esc(pk.get("to"))} '
+                   f'({esc(pk.get("office"))}). Follow-up call is on the list when it\'s due.')
+        else:
+            txt = (f'{BOX} <b>Packet of the week:</b> {esc(pk.get("office"))}<br/>'
+                   f'To: <b>{esc(pk.get("to"))}</b> &nbsp;\u00b7&nbsp; {esc(pk.get("address"))}<br/>'
+                   '<font size="8" color="#5b6b65">Cover letter by name + 2 business cards \u00b7 What to Expect \u00b7 '
+                   'Vacancy Alerts flyer \u00b7 invite postcards \u00b7 handwritten note. Mailed on: ________</font>')
+        box = Table([[P(txt, "body")]], colWidths=[W])
+        box.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), AMBER), ("BOX", (0, 0), (-1, -1), 0.6, RULE),
+                                 ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                                 ("LEFTPADDING", (0, 0), (-1, -1), 6)]))
+        story.append(Spacer(1, 5))
+        story.append(box)
 
     # 4 Sponsor ask
     story.append(heading(4, "Sponsor referral ask", '"Who do you know who would be a great sponsor?"'))
