@@ -25,7 +25,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import inch
-from reportlab.platypus import (KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
+from reportlab.platypus import (KeepInFrame, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
                                 TableStyle)
 
 GREEN = colors.HexColor("#17694a")
@@ -283,8 +283,10 @@ def main(src, out):
                             topMargin=0.5 * inch, bottomMargin=0.7 * inch,
                             title=f"ASRS Daily Pipeline Sheet {plan['date']}")
     W = letter[0] - doc.leftMargin - doc.rightMargin
-    story = []
-    front(plan, story, W)
+    H = letter[1] - doc.topMargin - doc.bottomMargin - 12
+    story, page1 = [], []
+    front(plan, page1, W)
+    story.append(KeepInFrame(W, H, page1, mode="shrink"))  # page 1 always fits on one page
     story.append(PageBreak())
     back(plan, story, W)
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
