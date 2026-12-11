@@ -12,7 +12,8 @@ plan.json (built from the Notion Outreach List and Referrals; see README.md):
   "sponsors":  [{"name": "", "action": "", "phone": ""}],
   "candidates":[{"id": "D-004", "lane": "DSPs", "status": "Screening"}],
   "alerts":    {"scs": 0, "week": 0, "today": 0, "others": 2},  # vacancy-alert sign-ups (optional)
-  "packet":    {"office": "", "to": "", "address": "", "mailed": ""}  # CSB packet of the week (optional)
+  "packet":    {"mode": "mail", "office": "", "to": "", "address": "", "mailed": ""}  # CSB packet (optional)
+               # mode "verify" (adds "email", "phone"): confirm the contact before any packet is mailed
 }
 No names or health details of people receiving services or applicants: candidates are IDs or initials only.
 """
@@ -164,7 +165,11 @@ def front(plan, story, W):
 
     pk = plan.get("packet")
     if pk:
-        if pk.get("mailed"):
+        if pk.get("mode") == "verify":
+            txt = (f'{BOX} <b>Packet step: verify first</b> ({esc(pk.get("office"))}). '
+                   f'Email <b>{esc(pk.get("to"))}</b> ({esc(pk.get("email"))}) or call {esc(pk.get("phone"))} '
+                   'to confirm name, title and mailing address. No packet until they confirm. Asked on: ______')
+        elif pk.get("mailed"):
             txt = (f'<b>Packet of the week:</b> mailed {esc(pk["mailed"])} to {esc(pk.get("to"))} '
                    f'({esc(pk.get("office"))}). Follow-up call is on the list when it\'s due.')
         else:
