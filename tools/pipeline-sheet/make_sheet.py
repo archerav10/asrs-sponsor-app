@@ -7,10 +7,10 @@ plan.json (built from the Notion Outreach List and Referrals; see README.md):
 {
   "date": "2026-12-10",
   "snapshot": {"Clients": {"not_started": 40, "working": 0, "active": 0, "due": 0, "open": 0}, ...},
-  "due":       [{"name": "", "lane": "Clients", "action": "", "phone": ""}],
-  "new":       [{"name": "", "lane": "DSPs", "action": "", "ask": "", "phone": ""}],
+  "due":       [{"name": "", "branch": "Clients", "action": "", "phone": ""}],
+  "new":       [{"name": "", "branch": "DSPs", "action": "", "ask": "", "phone": ""}],
   "sponsors":  [{"name": "", "action": "", "phone": ""}],
-  "candidates":[{"id": "D-004", "lane": "DSPs", "status": "Screening"}],
+  "candidates":[{"id": "D-004", "branch": "DSPs", "status": "Screening"}],
   "alerts":    {"scs": 0, "week": 0, "today": 0, "others": 2},  # vacancy-alert sign-ups (optional)
   "packet":    {"mode": "mail", "office": "", "to": "", "address": "", "mailed": ""}  # CSB packet (optional)
                # mode "verify" (adds "email", "phone"): confirm the contact before any packet is mailed
@@ -119,11 +119,11 @@ def front(plan, story, W):
     # 1 Snapshot
     story.append(heading(1, "My pipeline right now", "from the Outreach List and Referrals in Notion"))
     snap = plan.get("snapshot", {})
-    rows = [[P("Lane", "head"), P("Not started", "head"), P("Working on", "head"), P("Active partner", "head"),
+    rows = [[P("Branch", "head"), P("Not started", "head"), P("Working on", "head"), P("Active partner", "head"),
              P("Due today", "head"), P("Open candidates", "head")]]
-    for lane in ("Clients", "DSPs", "Sponsors"):
-        s = snap.get(lane, {})
-        rows.append([P(f"<b>{lane}</b>")] + [P(str(s.get(k, 0))) for k in
+    for branch in ("Clients", "DSPs", "Sponsors"):
+        s = snap.get(branch, {})
+        rows.append([P(f"<b>{branch}</b>")] + [P(str(s.get(k, 0))) for k in
                                              ("not_started", "working", "active", "due", "open")])
     story.append(grid(rows, [W * 0.2] + [W * 0.16] * 5))
     al = plan.get("alerts")
@@ -142,10 +142,10 @@ def front(plan, story, W):
 
     # 2 Due
     story.append(heading(2, "Follow up: due today or overdue", "warm first · do these before anything new"))
-    rows = [[P(BOX, "head"), P("Who", "head"), P("Lane", "head"), P("Next action", "head"), P("Phone", "head"),
+    rows = [[P(BOX, "head"), P("Who", "head"), P("Branch", "head"), P("Next action", "head"), P("Phone", "head"),
              P("What happened · next date", "head")]]
     for r in plan.get("due", []):
-        rows.append([P(BOX), P(esc(r.get("name")), "cellb"), P(esc(r.get("lane"))), P(esc(r.get("action"))),
+        rows.append([P(BOX), P(esc(r.get("name")), "cellb"), P(esc(r.get("branch"))), P(esc(r.get("action"))),
                      P(esc(r.get("phone"))), ""])
     if not plan.get("due"):
         rows.append(["", P("<i>Nothing is due today. Go straight to section 3.</i>"), "", "", "", ""])
@@ -154,13 +154,13 @@ def front(plan, story, W):
 
     # 3 New
     story.append(heading(3, "Start today: first contact", f"each one becomes a {STAR} on the back"))
-    rows = [[P(BOX, "head"), P("Who", "head"), P("Lane", "head"), P("What to do · the ask", "head"),
+    rows = [[P(BOX, "head"), P("Who", "head"), P("Branch", "head"), P("What to do · the ask", "head"),
              P("Phone", "head"), P("What happened · next date", "head")]]
     for r in plan.get("new", []):
         what = esc(r.get("action") or "Make first contact")
         if r.get("ask"):
             what += f'<br/><font color="#5b6b65">Ask: {esc(r["ask"])}</font>'
-        rows.append([P(BOX), P(esc(r.get("name")), "cellb"), P(esc(r.get("lane"))), P(what), P(esc(r.get("phone"))), ""])
+        rows.append([P(BOX), P(esc(r.get("name")), "cellb"), P(esc(r.get("branch"))), P(what), P(esc(r.get("phone"))), ""])
     story.append(grid(rows, widths))
 
     pk = plan.get("packet")
@@ -192,20 +192,20 @@ def front(plan, story, W):
         rows.append([P(BOX), P(esc(r.get("name")), "cellb"), P(esc(r.get("action") or "Ask for a referral")),
                      P(esc(r.get("phone"))), ""])
     if not plan.get("sponsors"):
-        rows.append(["", P("<i>No sponsors on the Outreach List yet. Add them with Lane = Sponsors.</i>"), "", "", ""])
+        rows.append(["", P("<i>No sponsors on the Outreach List yet. Add them with Branch = Sponsors.</i>"), "", "", ""])
     story.append(grid(rows, [W * 0.04, W * 0.24, W * 0.3, W * 0.13, W * 0.29]))
 
     # 5 Candidates
     story.append(heading(5, "Candidates in motion", "move each one a step today · IDs or initials only"))
     cands = plan.get("candidates", [])
-    rows = [[P("ID", "head"), P("Lane", "head"), P("Status now", "head"), P("Step today", "head"), P("Next by", "head")]]
+    rows = [[P("ID", "head"), P("Branch", "head"), P("Status now", "head"), P("Step today", "head"), P("Next by", "head")]]
     for c in cands:
-        rows.append([P(esc(c.get("id")), "cellb"), P(esc(c.get("lane"))), P(esc(c.get("status"))), "", ""])
+        rows.append([P(esc(c.get("id")), "cellb"), P(esc(c.get("branch"))), P(esc(c.get("status"))), "", ""])
     if not cands:
         rows.append([P("<i>None open</i>"), "", "", "", ""])
     story.append(grid(rows, [W * 0.14, W * 0.12, W * 0.18, W * 0.42, W * 0.14]))
     story.append(Spacer(1, 6))
-    story.append(P("Daily minimum: everyone due · 2 first contacts per lane · 1 sponsor ask · every candidate moves "
+    story.append(P("Daily minimum: everyone due · 2 first contacts per branch · 1 sponsor ask · every candidate moves "
                    "one step · 20+ minutes logged.", "small"))
 
 
@@ -219,7 +219,7 @@ def back(plan, story, W):
     story.append(head)
 
     story.append(heading(6, "Who I reached today", f"one line per person · {STAR} = new to the pipeline"))
-    rows = [[P("Name · organization", "head"), P("Lane", "head"), P(STAR, "head"), P("How", "head"),
+    rows = [[P("Name · organization", "head"), P("Branch", "head"), P(STAR, "head"), P("How", "head"),
              P("Status now", "head"), P("What happened · next step", "head"), P("Follow up", "head")]]
     for _ in range(9):
         rows.append(["", "", "", P("call · email · text · visit", "small"), "", "", ""])
