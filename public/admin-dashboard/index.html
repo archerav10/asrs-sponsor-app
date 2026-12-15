@@ -4163,6 +4163,7 @@
   function renderCapList() {
     const listEl = document.getElementById('cap-list');
     listEl.innerHTML = '';
+    listEl.appendChild(capEl('p', 'help-text', 'Read only: since December 2026 CAP citations are tracked on the Risk Tracking Tool\'s CAP Tracker tab (monthly C / N marks, dated updates, close-out). This view shows what was entered here before then.'));
     if (!capList.length) {
       listEl.innerHTML = '<p class="empty-text">No CAPs yet. Use "+ Upload a CAP (.docx)" above.</p>';
       return;
@@ -4596,6 +4597,7 @@
     document.querySelectorAll('#qi-subtabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === qiView); });
     const host = document.getElementById('qi-body');
     host.innerHTML = '';
+    if (qiView !== 'report') host.appendChild(qiEl('p', 'help-text', 'Read only: since December 2026 objectives, results, improvement items and policy reviews are kept in the Risk Tracking Tool (QI Plan, QI Objectives, QI Results and Improvement Items tabs) and the policy registers\' Review Log. This view shows what was entered here before then. The monthly report reads the workbook.'));
     if (qiView === 'obj') renderQiObjectives(host);
     else if (qiView === 'items') renderQiItems(host);
     else if (qiView === 'report') renderQiReport(host);
@@ -5146,7 +5148,7 @@
     if (!qiReportMonth) qiReportMonth = qiMonth || qiDefaultMonth();
     const top = qiEl('div', 'ap-step');
     top.appendChild(qiEl('p', 'ap-step-title', 'Monthly QI & RM Status and Compliance Report (ASRS-620-06)'));
-    top.appendChild(qiEl('p', 'help-text', 'Built from the dashboard and the Risk Tracking Tool, following the report template. Sections 8 to 11 (and anything the dashboard couldn\'t find) are fillable in the PDF: open it in Adobe Acrobat Reader or Preview, click the boxes and type, then save and sign.'));
+    top.appendChild(qiEl('p', 'help-text', 'Built from the Risk Tracking Tool, following the report template: its QI Plan, QI Objectives, QI Results, Improvement Items and CAP Tracker tabs, the incident and compliance tabs, and the policy registers linked on its QI Report Setup tab. Resident and AR interviews come from the Liaison app. Sections 8 to 11 (and anything the report couldn\'t find) are fillable in the PDF: open it in Adobe Acrobat Reader or Preview, click the boxes and type, then save and sign.'));
     const f = qiEl('div', 'qi-form');
     f.style.marginTop = '10px';
     function fld(label, node, full) { const l = qiEl('label', full ? 'qi-full' : null, label); l.appendChild(node); f.appendChild(l); return node; }
@@ -5159,7 +5161,8 @@
     const dp = fld('Date prepared', document.createElement('input')); dp.type = 'date'; dp.id = 'qi-rep-date';
     const md = fld('Leadership review meeting date', document.createElement('input')); md.type = 'date'; md.id = 'qi-rep-meeting';
     const at = fld('Attendees (names / roles)', document.createElement('input'), true); at.id = 'qi-rep-attendees';
-    const rl = fld('Risk Tracking Tool (Google Drive link to the .xlsx)', document.createElement('input'), true); rl.id = 'qi-rep-link'; rl.type = 'url';
+    const rl = fld('Risk Tracking Tool for the month (Google Drive link to the .xlsx)', document.createElement('input'), true); rl.id = 'qi-rep-link'; rl.type = 'url';
+    const ql = fld('QI & RM tabs workbook, only if the file above doesn\'t have them (December 2026: the 2027 workbook)', document.createElement('input'), true); ql.id = 'qi-rep-qilink'; ql.type = 'url';
     const err = qiEl('p', 'error-text qi-full'); f.appendChild(err);
     const row = qiEl('div', 'qi-actions qi-full');
     const save = qiEl('button', 'qi-btn qi-ghost', 'Save details'); save.type = 'button';
@@ -5172,7 +5175,7 @@
     const out = qiEl('div');
     host.appendChild(out);
 
-    function values() { return { month: ms.value, preparedBy: pb.value.trim(), datePrepared: dp.value, meetingDate: md.value, attendees: at.value.trim(), riskToolLink: rl.value.trim() }; }
+    function values() { return { month: ms.value, preparedBy: pb.value.trim(), datePrepared: dp.value, meetingDate: md.value, attendees: at.value.trim(), riskToolLink: rl.value.trim(), qiToolLink: ql.value.trim() }; }
     async function load() {
       err.style.display = 'none';
       out.innerHTML = '';
@@ -5184,6 +5187,7 @@
         md.value = i.meetingDate || '';
         at.value = i.attendees || '';
         rl.value = i.riskToolLink || '';
+        ql.value = i.qiToolLink || '';
         if (i.generatedDate) out.appendChild(qiEl('p', 'help-text', 'Last generated ' + qiUs(i.generatedDate) + (i.generatedBy ? ' by ' + i.generatedBy : '') + (i.riskToolFile ? ' from ' + i.riskToolFile : '') + '.'));
       } catch (e) { err.textContent = e.message; err.style.display = 'block'; }
     }
@@ -5197,7 +5201,7 @@
     });
     check.addEventListener('click', async function () {
       check.disabled = true; err.style.display = 'none';
-      check.textContent = 'Reading the dashboard and the Risk Tracking Tool…';
+      check.textContent = 'Reading the Risk Tracking Tool…';
       try {
         await saveInfo();
         const s = await apiFetch('/qi-report?check=1&month=' + ms.value);
@@ -5236,7 +5240,13 @@
     const o = s.objectives;
     line(o.entered === o.total, 'Section 2: ' + o.entered + ' of ' + o.total + ' objectives have a result for the month.');
     line(o.missingFollow.length === 0, 'Section 3: ' + o.followUps + ' At risk / Not met' + (o.missingFollow.length ? '; cause or revised action missing for ' + o.missingFollow.join(', ') : ''));
-    if (s.caps) line(true, 'Section 4: ' + s.caps.map(function (c) { return c.title + ' (' + c.open + ' open, ' + c.closedThisMonth + ' closed this month)'; }).join('; ') + '; closed since ' + qiUs(s.capsSince) + ': ' + s.caps.reduce(function (n, c) { return n + c.closedSince; }, 0) + '.');
+    if (s.qiFile) line(true, 'QI & RM tabs read from ' + s.qiFile + '.');
+    if (s.caps) {
+      const unmarked = s.caps.reduce(function (n, c) { return n + c.unmarked; }, 0);
+      const ready = [].concat.apply([], s.caps.map(function (c) { return c.readyToClose; }));
+      line(unmarked === 0 ? (ready.length ? null : true) : false, 'Section 4: ' + s.caps.map(function (c) { return c.title + ' (' + c.open + ' open, ' + c.closedThisMonth + ' closed this month' + (c.recurrence ? ', recurrence' : '') + ')'; }).join('; ') + '; closed since ' + qiUs(s.capsSince) + ': ' + s.caps.reduce(function (n, c) { return n + c.closedSince; }, 0) + '.' + (unmarked ? ' ' + unmarked + ' open citation' + (unmarked === 1 ? '' : 's') + ' not marked C or N for the month on the CAP Tracker.' : '') + (ready.length ? ' Ready to close: ' + ready.join(', ') + '.' : ''));
+    }
+    if (s.policies) line(true, 'Section 9: policy registers ' + s.policies.registers.join(', ') + ' · ' + s.policies.scheduled.done + ' of ' + s.policies.scheduled.total + ' scheduled reviews done · ' + s.policies.triggered + ' triggered · ' + s.policies.overdue + ' overdue' + (s.policies.reviewDocs ? ' · ' + s.policies.reviewDocs + ' document(s) to reconcile' : '') + '.');
     if (s.risk) {
       line(s.risk.complianceComplete ? true : (s.risk.complianceRows ? false : null), 'Section 5: ' + s.risk.file + ' · incidents I/II/III ' + s.risk.incidents.join('/') + ' · Compliance Log ' + (s.risk.complianceRows ? s.risk.complianceRows + ' rows, ' + s.risk.complianceUnmarked + ' unmarked' : 'no rows for the month yet') + ' · ' + s.risk.findings + ' findings.');
       line(s.risk.reviews > 0 ? true : null, 'Review Log: ' + (s.risk.reviews ? s.risk.reviews + ' entry for the month' : 'no entry for the month yet') + '.');

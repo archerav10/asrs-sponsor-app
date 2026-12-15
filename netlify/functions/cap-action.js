@@ -14,6 +14,9 @@ exports.handler = async function (event) {
     const locations = session.grantedLocations || [];
     const by = session.name || session.email;
     const body = JSON.parse(event.body || '{}');
+    // Since December 2026 CAP citations are tracked on the Risk Tracking
+    // Tool's CAP Tracker tab; CAP Review is read only.
+    if (body.action) return json(409, { error: 'CAP citations are now tracked on the Risk Tracking Tool\'s CAP Tracker tab (monthly C / N marks, dated updates and close-out). Update them there.' });
 
     if (body.action === 'deleteCap') {
       const cap = await cr.capById(body.capId);
