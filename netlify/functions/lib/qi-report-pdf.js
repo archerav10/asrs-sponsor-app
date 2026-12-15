@@ -222,13 +222,13 @@ async function buildQiReportPdf(d) {
 
   // ---- Title and how-to ----
   w.h1('ASRS Monthly QI & RM Status and Compliance Report');
-  w.text('Monthly review of the QI & RM Plan: objectives, CAPs, serious incidents and risk, input from individuals, and compliance (12VAC35-105-620, 520, 160). For QI & RM Plan Version ' + d.plan.version + '. Generated from the ASRS admin dashboard; yellow fields are filled in at the review.', { size: 8.3, color: MUTED });
+  w.text('Monthly review of the QI & RM Plan: objectives, CAPs, serious incidents and risk, input from individuals, and compliance (12VAC35-105-620, 520, 160). For QI & RM Plan Version ' + d.plan.version + '. Generated from the ASRS Risk Tracking Tool' + (d.qiFile ? ' (' + d.qiFile.name + ')' : '') + '; yellow fields are filled in at the review.', { size: 8.3, color: MUTED });
   if (d.problems.length) { w.gap(3); w.text('Could not read: ' + d.problems.join(' · ') + ' Those parts are left to fill in by hand.', { size: 8, color: RED }); }
   w.h2('How to complete this report');
   w.table([{ label: '', w: 1.3 }, { label: '', w: 8 }], [
     [{ text: 'Purpose', bold: true }, 'This report holds the monthly status, monitoring and compliance review of the QI & RM Plan. The Plan holds goals, objectives and the risk management plan and changes only when its content changes; this report records progress every month.'],
     [{ text: 'When', bold: true }, 'Complete for each month by the 15th of the following month and present it at the monthly leadership review. The report is the meeting record (attendees, results reviewed, action items) required by Policy 620 B.'],
-    [{ text: 'Before you start', bold: true }, 'Finish the month in the Risk Tracking Tool (Individual Log, every Compliance Log row, Review Log), update each open CAP in CAP Review and the issues and opportunities log, enter every objective\'s result on the QI & RM tab, and complete the Notion monthly checklist.'],
+    [{ text: 'Before you start', bold: true }, 'Finish the month in the Risk Tracking Tool: Individual Log, every Compliance Log row and the Review Log; every objective\'s result on QI Results; a C or N and a dated update for every open citation on the CAP Tracker; a dated update on every open item on Improvement Items; and any policy reviews on the policy registers\' Review Log. Then complete the Notion monthly checklist.'],
     [{ text: 'Yellow cells', bold: true }, 'Fill in or replace. Write N/A with a reason when an item does not apply. Do not leave a section blank.'],
     [{ text: 'Status words', bold: true }, 'On track, At risk, Not met, Met. Anything At risk or Not met goes in Section 3 with a cause and revised action within 30 days; two quarters in a row Not met goes to the Executive Director and into a new Plan version.'],
     [{ text: 'Quarter-end months', bold: true }, 'January, April, July and October: also complete Section 7 for the quarter just ended. January: also complete Section 10 (annual compliance checklist).'],
@@ -245,22 +245,22 @@ async function buildQiReportPdf(d) {
     [{ text: 'QI & RM Plan version in effect', bold: true }, 'Version ' + d.plan.version, { text: 'Quarter-end month?', bold: true }, d.quarterEnd ? 'Yes - Section 7 completed below' : 'No']
   ]);
   w.text('Sources reviewed', { size: 10, bold: true, color: NAVY });
-  w.note('Check each source reviewed for this month. Pre-checked where the dashboard found the record for the month; uncheck any you did not review.');
+  w.note('Check each source reviewed for this month. Pre-checked where the report found the record for the month; uncheck any you did not review.');
   const sp = d.prechecks.sources;
   w.checks([
     { label: 'ASRS Risk Tracking Tool: Individual Log, Compliance Log (every row for the month marked), Compliance Summary, Review Log' + (r ? ' (read: ' + r.file.name + (r.reviews.length ? '; Review Log entry ' + us(r.reviews[0].date) : '; no Review Log entry for the month') + ')' : ''), checked: sp.riskTool },
     { label: 'RCA Log and detailed-RCA threshold check for the month (Policy 160)', checked: sp.rcaLog },
-    { label: 'CAP Response and Tracker for each open CAP (CAP Review: every open citation updated this month)', checked: sp.capTrackers },
+    { label: 'CAP Response and Tracker for each open CAP (CAP Tracker: every open citation marked or updated this month)', checked: sp.capTrackers },
     { label: 'QI & RM Monthly Checklist in Notion for the month', checked: sp.notionChecklist },
     { label: 'Objective data sources listed in the Plan (Therap, training tracker, care plan audit, survey log, CHRIS)' + ' (' + d.entered + ' of ' + d.objectives.length + ' objectives have a result)', checked: sp.objectiveSources },
     { label: 'Resident conversations and AR contacts documented this month (620.E)' + (d.questionnaires ? ' (' + d.questionnaires.length + ' Liaison app questionnaire' + (d.questionnaires.length === 1 ? '' : 's') + ')' : ''), checked: sp.residentInput },
-    { label: 'QI Improvement Items Tracker (issues and opportunities log)', checked: sp.qiTracker }
+    { label: 'QI Improvement Items Tracker (Improvement Items tab: every open item updated this month)', checked: sp.qiTracker }
   ], 'source');
 
   // ---- 2. Objectives ----
   w.newPage();
   w.h2('2. Progress on every Plan objective (620.C.5)');
-  w.note('Every objective in the current Plan, with its baseline, target and this month\'s result (entered on the QI & RM tab).');
+  w.note('Every objective in the current Plan, with its baseline, target and this month\'s result (QI Objectives and QI Results tabs of the Risk Tracking Tool).');
   const rows2 = [];
   d.goals.forEach(function (g) {
     rows2.push({ group: 'Goal ' + g.number + ' - ' + g.name + (g.tag ? ' (' + g.tag + ')' : '') });
@@ -300,23 +300,27 @@ async function buildQiReportPdf(d) {
   // ---- 4. CAP monitoring ----
   w.h2('4. CAP monitoring (620.C.4, 620.D.3; 12VAC35-105-170)');
   if (!d.caps) {
-    w.text('CAP Review could not be read. Summarize each open CAP here.', { color: RED });
+    w.text('The CAP Tracker could not be read. Summarize each open CAP here.', { color: RED });
     w.table([{ label: 'Notes', w: 1 }], [[txt('cap_notes', '', { multiline: true, height: 60 })]]);
   } else {
-    w.note('From CAP Review: every open citation, and citations closed since ' + us(d.caps.since) + ' (start of the previous quarter). Detail and dated notes are in CAP Review.');
+    w.note('From the CAP Tracker: every open citation, and citations closed since ' + us(d.caps.since) + ' (start of the previous quarter). Monitoring = months compliant in a row of the months needed (3, or 6 if systemic or repeat). Full text and corrections are in each CAP Response and Tracker document.');
     w.table([{ label: 'CAP', w: 3.4 }, { label: 'Items', w: 0.6 }, { label: 'Open', w: 0.6 }, { label: 'Closed this month', w: 1 }, { label: 'Recurrence?', w: 1 }, { label: 'Notes', w: 3.4 }],
       d.caps.caps.map(function (c) {
-        return [c.cap.licenseNumber + ' ' + c.cap.location + ' - Inspection ' + us(c.cap.inspectionDate), String(c.total), String(c.open), String(c.closedThisMonth), sel('cap_recur', ['', 'No', 'Yes'], ''), txt('cap_note', '')];
+        const prefill = c.recurrence ? 'Yes' : (c.markedAll && c.open ? 'No' : '');
+        const note = c.readyToClose.length ? 'Ready to close: ' + c.readyToClose.join(', ') : '';
+        return [c.cap.licenseNumber + ' ' + c.cap.location + ' - Inspection ' + us(c.cap.inspectionDate), String(c.total), String(c.open), String(c.closedThisMonth), sel('cap_recur', ['', 'No', 'Yes'], prefill), txt('cap_note', note)];
       }));
     const open = [];
     d.caps.caps.forEach(function (c) {
       c.openItems.forEach(function (i) {
         const u = i.updates[0];
-        open.push([c.cap.location, { text: i.citation, bold: true }, i.standard, i.plannedDate ? { text: us(i.plannedDate) + (i.overdue ? ' (overdue)' : ''), color: i.overdue ? RED : INK } : '', i.olrStatus + (i.olrDate ? ' ' + us(i.olrDate) : ''), u ? us(u.date) + ': ' + u.text : 'No update yet']);
+        const mo = i.monitoring;
+        const mon = mo ? { text: (mo.mark ? (mo.mark === 'C' ? 'C' : 'N') + ' this month; ' : 'Not marked this month; ') + mo.inRow + ' of ' + mo.needed + (mo.ready ? ' - ready to close' : '') + (mo.recurrence ? '; RECURRENCE' : ''), color: mo.recurrence || !mo.mark ? RED : (mo.ready ? GREEN : INK) } : '';
+        open.push([c.cap.location, { text: i.citation, bold: true }, i.standard, i.plannedDate ? { text: us(i.plannedDate) + (i.overdue ? ' (overdue)' : ''), color: i.overdue ? RED : INK } : '', i.olrStatus + (i.olrDate ? ' ' + us(i.olrDate) : ''), mon, u ? us(u.date) + ': ' + u.text : 'No update yet']);
       });
     });
     w.text('Open citations (' + open.length + ')', { size: 9.5, bold: true, color: NAVY });
-    if (open.length) w.table([{ label: 'CAP', w: 1 }, { label: '#', w: 0.55 }, { label: 'Standard', w: 1.6 }, { label: 'Planned completion', w: 1.1 }, { label: 'OLR', w: 1.3 }, { label: 'Latest update', w: 6 }], open, { size: 7 });
+    if (open.length) w.table([{ label: 'CAP', w: 1 }, { label: '#', w: 0.55 }, { label: 'Standard', w: 1.6 }, { label: 'Planned completion', w: 1.1 }, { label: 'OLR', w: 1.3 }, { label: 'Monitoring', w: 1.6 }, { label: 'Latest update', w: 4.4 }], open, { size: 7 });
     else w.text('None.', { size: 8 });
     const closed = [];
     d.caps.caps.forEach(function (c) {
@@ -328,8 +332,8 @@ async function buildQiReportPdf(d) {
     w.gap(2);
   }
   w.checks([
-    { label: 'Status updated in CAP Review for every open citation (dated)', checked: d.caps && d.caps.caps.every(function (c) { return !c.open || c.updatedAll; }) },
-    { label: 'Months compliant counted for items in monitoring; items that met their period (3 consecutive compliant months, or 6 if systemic or repeat) closed with evidence', checked: false },
+    { label: 'Status updated on the CAP Tracker for every open citation (dated)', checked: d.caps && d.caps.caps.every(function (c) { return !c.open || c.updatedAll; }) },
+    { label: 'Months compliant counted for items in monitoring (every open citation marked C or N this month); items that met their period (3 consecutive compliant months, or 6 if systemic or repeat) closed with evidence', checked: d.prechecks.sources.capMarked && !(d.caps && d.caps.caps.some(function (c) { return c.readyToClose.length; })) },
     { label: 'Any recurrence: RCA within 30 days and the Policy 620 D decision recorded (revised CAP to DBHDS, or continue with added measures)', checked: false },
     { label: 'A CAP opened, or all items of a CAP closed? If yes, the Plan\'s Open Corrective Action Plans list needs a new version (Section 8)', checked: d.prechecks.version.cap }
   ], 'cap_check');
@@ -409,7 +413,7 @@ async function buildQiReportPdf(d) {
 
   // ---- 8. Plan version ----
   w.h2('8. Does the QI & RM Plan need a new version? (620.C.1; Policy 620 G)', 160);
-  w.note('Check every trigger that occurred this month. Pre-checked where the dashboard recorded it; confirm at the review. If any did, adopt a new version within 30 days.');
+  w.note('Check every trigger that occurred this month. Pre-checked where the Risk Tracking Tool records it; confirm at the review. If any did, adopt a new version within 30 days.');
   const vp = d.prechecks.version;
   const anyV = vp.goal || vp.objective || vp.service || vp.riskManager || vp.cap || vp.annual;
   w.checks([
@@ -428,7 +432,7 @@ async function buildQiReportPdf(d) {
     '3. In the Version History, add the new version\'s row and enter the Superseded on date on the previous version\'s row.',
     '4. Sign and date the Approval section. The new version takes effect that day and the previous version ends the same day.',
     '5. Save the signed PDF in "QI & RM Plan / Version History". Rename the previous version\'s PDF to end with "- SUPERSEDED yyyy-mm-dd".',
-    '6. Record it here, adopt it on the dashboard (QI & RM > Plan & drafts > Adopt a new Plan version), add it to the Review Log, and tell staff about any change that affects their work.'
+    '6. Record it here and on the Risk Tracking Tool\'s QI Plan tab (version history, version in effect; Draft objectives become Active), add it to the Review Log, and tell staff about any change that affects their work.'
   ].forEach(function (s) { w.text(s, { size: 7.8, indent: 6 }); });
 
   // ---- 9. Monthly compliance checklist ----
@@ -438,7 +442,7 @@ async function buildQiReportPdf(d) {
     ['620.C.5', 'A result and status for every objective in the current Plan', 'Section 2'],
     ['620.C.3', 'The community integration measure for each licensed service', 'Section 2, Goal 1'],
     ['Policy 620 B', 'A cause and revised action for every objective At risk or Not met (within 30 days)', 'Section 3'],
-    ['620.C.4', 'Every open CAP item reviewed; status updated; closures only after the monitoring period, with evidence', 'Section 4; CAP Review'],
+    ['620.C.4', 'Every open CAP item reviewed; status updated; closures only after the monitoring period, with evidence', 'Section 4; CAP Tracker'],
     ['620.D.3', 'Recurrence of a CAP citation handled (RCA; revised CAP or added measures)', 'Section 4'],
     ['160.D', 'Level II/III incidents reported in CHRIS within 24 hours', 'Section 5'],
     ['160.E.1-2', 'RCAs within 30 days; detailed-RCA threshold check documented', 'Section 5; RCA Log'],
@@ -455,7 +459,7 @@ async function buildQiReportPdf(d) {
   w.text('Policy and procedure review', { size: 9.5, bold: true, color: NAVY });
   w.note('Summarize this month\'s P&P Monthly Review Form here and attach the signed form.');
   const pp = d.policies;
-  if (pp) w.note('From the policy register (QI & RM > Policies): ' + pp.activeCount + ' active policies.' + (pp.capTriggered.length ? ' Policies with open CAP citations not yet reviewed: ' + pp.capTriggered.join(', ') + '.' : ''));
+  if (pp) w.note('From the policy registers (' + pp.registers.join(', ') + '; Policy Index, Document Register and Review Log): ' + pp.activeCount + ' active policies.' + (pp.capTriggered.length ? ' Policies with open CAP citations not yet reviewed: ' + pp.capTriggered.join(', ') + '.' : ''));
   const ppList = function (a, none) { return a && a.length ? a.join('; ') : none; };
   w.table([{ label: 'Policy and procedure review (P&P Monthly Review Form, ASRS-620-03)', w: 5 }, { label: 'Result', w: 1.3 }, { label: 'Notes / evidence', w: 4 }], [
     ['Policies scheduled for review this month (next annual review due this month)', pp ? { text: pp.scheduled.done + ' of ' + pp.scheduled.total + ' reviewed', bold: true } : txt('pp_sched', '__ of __ reviewed'), pp ? ppList(pp.scheduled.list, 'None due this month.') : txt('pp_sched_n', '')],
@@ -480,7 +484,7 @@ async function buildQiReportPdf(d) {
       ['620.C.1', 'The Plan was reviewed and a version adopted within the last 12 months', 'Plan Version History; signed version'],
       ['620.C.2', 'Every goal has a measurable objective with baseline, target amount, target date, data source and owner', 'Plan: Goals and Measurable Objectives'],
       ['620.C.3', 'The DBHDS statewide measure is included and reported: community inclusion or meaningful work', 'Plan Goal 1; monthly reports by service'],
-      ['620.C.4', 'Every approved CAP is referenced in the Plan and its items are monitored monthly with the monitoring period applied', 'Plan: Open Corrective Action Plans; CAP Review; monthly reports'],
+      ['620.C.4', 'Every approved CAP is referenced in the Plan and its items are monitored monthly with the monitoring period applied', 'Plan: Open Corrective Action Plans; CAP Tracker; monthly reports'],
       ['620.C.5', 'Progress on every objective was reviewed every month, with follow-up when At risk or Not met', '12 monthly reports'],
       ['620.D.1-3', 'Policy states the criteria for setting goals, updating the Plan, and revised vs. continued CAPs', 'Policy 620 A, G and D'],
       ['150; P&P review', 'Every policy reviewed within the last 12 months; Appendix A index current; related documents in sync', 'P&P Monthly Review Form Appendix A; Policy-Document Register'],

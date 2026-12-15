@@ -16,6 +16,8 @@ const pol = require('./lib/policies');
 //   reconcileDocument { id, version?, date?, notes? }
 //   createItem / editItem { id, changes } / updateItem { id, text, date?, status?, due? }
 //   completeItem   { id, evidence, evidenceLink?, date? } / dropItem { id, reason } / promoteItem { id, objective fields }
+const MOVED = 'Since December 2026 this is kept in the Risk Tracking Tool: objectives and results on the QI Objectives and QI Results tabs, improvement items on Improvement Items, Plan versions on QI Plan, and policy reviews on each policy register\'s Review Log tab. Update it there.';
+
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
   try {
@@ -24,6 +26,9 @@ exports.handler = async function (event) {
     await qi.requireQiAccess(session);
     const by = session.name || session.email;
     const b = JSON.parse(event.body || '{}');
+    // Since December 2026 the QI & RM records are kept in the Risk Tracking
+    // Tool; only the monthly report's details are still saved here.
+    if (['reportInfo', 'saveReportInfo'].indexOf(b.action) === -1) return json(409, { error: MOVED });
     switch (b.action) {
       case 'saveResult': return json(200, { result: await qi.saveResult(b, by) });
       case 'editObjective': return json(200, await qi.editObjective(b.id, b.changes || {}, by));
