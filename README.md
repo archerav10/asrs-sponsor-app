@@ -3093,8 +3093,17 @@ selected home; the Liaison section above it adds:
   Monthly Checklist's Last Site Visit (unless that month is finalized).
 - **Weekly Check-in Call** (one per home, with the sponsor or house manager):
   the short Q&A, no location check.
-- **Resident Interview** and **Sponsor / DSP Questionnaire** links (one per
-  resident, monthly). DSP for group homes, Sponsor otherwise.
+- **Resident Interview** links: one per resident, monthly.
+- **Sponsor/DSP Questionnaire** links: one per active staff member at the
+  home (ASRS People: Type Staff, Active, this Location), monthly. It is about
+  the staff member, not a resident, so no resident is sent. One form serves
+  both: the Questionnaire Links row with Audience Sponsor is used (a home's
+  own row first, then All Homes), and the DSP row only if there's no Sponsor
+  row. The response is saved as Sponsor or DSP from the person's role
+  (Secondary DSP counts as DSP), with their name as Spoke With; the light
+  matches on that name. With no staff on file the home gets one button that
+  asks who the liaison is with. The PDF is named
+  `date_Location_Name_SponsorQuestionnaire.pdf` (or `DSPQuestionnaire`).
 
 Status lights: visit green this month / yellow if last month was done / red;
 call green within 7 days / yellow on day 8 / red after; questionnaires green

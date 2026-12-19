@@ -5348,14 +5348,16 @@
       document.getElementById('lz-call-title').textContent = data.call.draftId ? 'Continue Weekly Check-in Call' : 'Weekly Check-in Call';
       document.getElementById('lz-call-status').textContent = data.call.text;
       if (!data.questionnaires.length) {
-        qList.innerHTML = '<p class="help-text">No residents on file for this home yet.</p>';
+        qList.innerHTML = '<p class="help-text">Nothing on file for this home yet.</p>';
       }
       data.questionnaires.forEach(function (q) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'action-button';
-        const label = q.audience === 'Resident' ? 'Resident Interview' : q.audience + ' Questionnaire';
-        btn.innerHTML = '<span class="mar-label-row"><span class="' + lzStatusClass(q.status) + '"></span><span>' + escapeHtml(label + ' — ' + q.resident) + '</span></span>' +
+        // Resident Interview: one per resident. Sponsor/DSP Questionnaire: one per staff member at the home.
+        const label = q.audience === 'Resident' ? 'Resident Interview — ' + q.resident
+          : 'Sponsor/DSP Questionnaire' + (q.person ? ' — ' + q.person + (q.role ? ' (' + q.role + ')' : '') : '');
+        btn.innerHTML = '<span class="mar-label-row"><span class="' + lzStatusClass(q.status) + '"></span><span>' + escapeHtml(label) + '</span></span>' +
           '<span class="sub">' + escapeHtml(q.last ? 'Last done ' + formatDate(q.last.date) + (q.last.spokeWith ? ' with ' + q.last.spokeWith : '') : 'Not done yet') + (q.status === 'green' ? ' · done this month' : ' · due this month') + '</span>' +
           (q.available ? '' : '<span class="sub">No form set up yet (Questionnaire Links in Notion)</span>');
         btn.disabled = !q.available;
@@ -5449,10 +5451,11 @@
     }
   });
 
-  // Questionnaire: the sponsor/DSP one asks who the liaison is with first.
+  // Questionnaire: the Sponsor/DSP one is for the staff member on the button;
+  // with no staff on file it asks who the liaison is with first.
   async function openQuestionnaire(q) {
-    let spokeWith = '';
-    if (q.audience !== 'Resident') {
+    let spokeWith = q.person || '';
+    if (q.audience !== 'Resident' && !spokeWith) {
       const staff = (lzHome && lzHome.staff) || [];
       const names = staff.map(function (p) { return p.name; });
       spokeWith = window.prompt('Who are you completing this with?' + (names.length ? ' (' + names.join(', ') + ')' : ''), names.length === 1 ? names[0] : '') || '';
@@ -5462,7 +5465,7 @@
     // Open the window first (inside the tap) so phones don't block it.
     const win = window.open('', '_blank');
     try {
-      const data = await apiFetch('/liaison-questionnaire-link?audience=' + encodeURIComponent(q.audience) + '&resident=' + encodeURIComponent(q.resident) + '&spokeWith=' + encodeURIComponent(spokeWith.trim()));
+      const data = await apiFetch('/liaison-questionnaire-link?audience=' + encodeURIComponent(q.audience) + '&resident=' + encodeURIComponent(q.resident || '') + '&spokeWith=' + encodeURIComponent(spokeWith.trim()));
       if (win) win.location.href = data.url; else window.location.href = data.url;
     } catch (e) {
       if (win) win.close();
