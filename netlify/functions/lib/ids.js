@@ -24,6 +24,10 @@ const IDS = {
   // remembers its own link (QI Monthly Reports), and the next one starts
   // from the last one used.
   RISK_TOOL_DEFAULT_LINK: 'https://docs.google.com/spreadsheets/d/1IYow1mF8XuLqxTRdB9rsD7QBHD2r8mn5/edit',
+  // Staff Voice (asrscompliance.com writes it; the KPIs tab only reads it)
+  // and ASRS Growth > Referrals.
+  CONCERNS_TRACKER_DS_ID: '11c2206c-72a0-4ace-9432-711a83208590',
+  REFERRALS_DS_ID: '431ff13f-62f9-8155-81f6-000bf2b5bab4',
   WEEKLY_FOCUS_DB_ID: 'e0ab3391-ddb7-45d8-9ca6-9f1aed7f1a23',
   WEEKLY_FOCUS_RESPONSES_DB_ID: '42a2aa61-dc05-4fe7-95fa-ca147346b783',
   FACILITY_REPORTING_ROOT_FOLDER_ID: '19lpJYy9FIKZAb1aacyTrOpVNv-y05Gdv',
