@@ -395,6 +395,27 @@
   .ap-setup-row { display: flex; flex-direction: column; gap: 4px; }
   /* Sponsor Intake */
   main.wide { max-width: 760px; }
+  .kpi-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 0 0 6px; }
+  .kpi-filters label { margin: 0; font-size: 13px; }
+  .kpi-filters select { display: block; margin-top: 4px; padding: 8px 10px; font-size: 15px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+  .kpi-filters button { width: auto; margin: 0; }
+  .kpi-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 12px 0 20px; }
+  .kpi-tile { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .kpi-tile .kpi-num { font-size: 26px; font-weight: 700; color: var(--forest); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .kpi-tile .kpi-lab { font-size: 12.5px; color: #555; margin-top: 4px; }
+  .kpi-tile .kpi-sub { font-size: 11.5px; color: #888; margin-top: 2px; }
+  .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 0 0 16px; }
+  .kpi-card h3 { margin: 0 0 4px; font-size: 16px; color: var(--forest); }
+  .kpi-card .kpi-note { font-size: 12px; color: #777; margin: 8px 0 0; }
+  .kpi-card .kpi-warn { font-size: 12.5px; color: #8a5a00; margin: 8px 0 0; }
+  .kpi-scroll { overflow-x: auto; margin-top: 8px; }
+  .kpi-table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .kpi-table th { text-align: right; font-weight: 600; color: #666; font-size: 11.5px; padding: 5px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .kpi-table td { text-align: right; padding: 5px 6px; border-bottom: 1px solid #eee; white-space: nowrap; }
+  .kpi-table th:first-child, .kpi-table td:first-child { text-align: left; }
+  .kpi-table td.zero { color: #bbb; }
+  .kpi-table tr.kpi-total td { font-weight: 700; border-top: 1px solid var(--border); border-bottom: 0; }
+  .kpi-table td.kpi-wrap { white-space: normal; text-align: left; }
   .tab-row { flex-wrap: wrap; }
   .tab-button { min-width: 120px; }
   .in-pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; background: #ECE8DE; color: #6B6659; }
@@ -676,6 +697,7 @@
       <button class="tab-button" id="tab-qi" type="button">QI &amp; RM</button>
       <button class="tab-button" id="tab-modules" type="button">Training Modules</button>
       <button class="tab-button" id="tab-reports" type="button">Reports</button>
+      <button class="tab-button" id="tab-kpis" type="button">KPIs</button>
     </div>
 
     <div id="mar-tab-content">
@@ -889,6 +911,18 @@
       </div>
       <p class="error-text" id="reports-error"></p>
       <div id="reports-body"><p class="loading-text">Loading&hellip;</p></div>
+    </div>
+
+    <div id="kpis-tab-content" style="display:none;">
+      <p class="meta" style="margin: -6px 0 16px; font-size: 13px; color: #777;">Key performance indicators for the year, counted from where each activity is already recorded. Read only. Residents show as initials.</p>
+      <div class="kpi-filters">
+        <label>Year <select id="kpi-year"></select></label>
+        <label>Location <select id="kpi-location"><option value="">All my locations</option></select></label>
+        <button type="button" class="small secondary" id="kpi-refresh">Refresh</button>
+      </div>
+      <p class="meta" id="kpi-asof"></p>
+      <div class="kpi-tiles" id="kpi-tiles"></div>
+      <div id="kpi-cards"></div>
     </div>
 
     <button class="logout-link" id="logout-link">Log out</button>
@@ -1516,12 +1550,13 @@
     cap: { button: document.getElementById('tab-cap'), content: document.getElementById('cap-tab-content'), load: loadCapDashboard },
     qi: { button: document.getElementById('tab-qi'), content: document.getElementById('qi-tab-content'), load: loadQiDashboard },
     modules: { button: document.getElementById('tab-modules'), content: document.getElementById('modules-tab-content'), load: loadModulesDashboard },
-    reports: { button: document.getElementById('tab-reports'), content: document.getElementById('reports-tab-content'), load: loadReportsDashboard }
+    reports: { button: document.getElementById('tab-reports'), content: document.getElementById('reports-tab-content'), load: loadReportsDashboard },
+    kpis: { button: document.getElementById('tab-kpis'), content: document.getElementById('kpis-tab-content'), load: loadKpisDashboard }
   };
   Object.keys(tabs).forEach(function (key) {
     tabs[key].button.addEventListener('click', function () {
       activeTabKey = key;
-      document.querySelector('main').classList.toggle('wide', key === 'intake');
+      document.querySelector('main').classList.toggle('wide', key === 'intake' || key === 'kpis');
       Object.keys(tabs).forEach(function (otherKey) {
         tabs[otherKey].button.classList.toggle('active', otherKey === key);
         tabs[otherKey].content.style.display = otherKey === key ? '' : 'none';
@@ -8959,6 +8994,205 @@
 
   document.getElementById('reports-prev').addEventListener('click', function () { rpMonth = rpShift(rpMonth, -1); loadReportsDashboard(); });
   document.getElementById('reports-next').addEventListener('click', function () { rpMonth = rpShift(rpMonth, 1); loadReportsDashboard(); });
+
+
+  // --- KPIs ---
+  // One request per section (get-kpis?section=...), so each card fills in
+  // on its own and a source that can't be read only blanks its own card.
+  const KPI_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const KPI_CARDS = [
+    { key: 'exceptional', title: 'Exceptional days by resident' },
+    { key: 'outings', title: 'Community outings by resident' },
+    { key: 'interviews', title: 'Resident interviews and satisfaction' },
+    { key: 'checkins', title: 'In-person check-ins: sponsors and DSPs' },
+    { key: 'staffVoice', title: 'Staff Voice: recommendations and response time' },
+    { key: 'qi', title: 'Quality improvements implemented' },
+    { key: 'caps', title: 'DBHDS CAP citations' },
+    { key: 'training', title: 'Training modules' },
+    { key: 'pipeline', title: 'ASRS pipeline by branch' }
+  ];
+  let kpiRun = 0;
+  let kpiLocationsKnown = false;
+
+  function kpiEl(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function kpiFmt(n) { return n == null ? '—' : String(n); }
+  function kpiDays(n) { return n == null ? '—' : n + (n === 1 ? ' day' : ' days'); }
+  function kpiSum(a) { return a.reduce(function (t, n) { return t + n; }, 0); }
+
+  function kpiTable(head, rows, totalRow) {
+    const wrap = kpiEl('div', 'kpi-scroll');
+    const t = kpiEl('table', 'kpi-table');
+    const tr = kpiEl('tr');
+    head.forEach(function (h) { tr.appendChild(kpiEl('th', '', h)); });
+    const thead = kpiEl('thead'); thead.appendChild(tr); t.appendChild(thead);
+    const tb = kpiEl('tbody');
+    const add = function (r, cls) {
+      const row = kpiEl('tr', cls || '');
+      r.forEach(function (v) {
+        const td = kpiEl('td', v === 0 && !cls ? 'zero' : (typeof v === 'object' && v && v.wrap ? 'kpi-wrap' : ''), typeof v === 'object' && v ? v.text : kpiFmt(v));
+        row.appendChild(td);
+      });
+      tb.appendChild(row);
+    };
+    rows.forEach(function (r) { add(r); });
+    if (totalRow) add(totalRow, 'kpi-total');
+    t.appendChild(tb);
+    wrap.appendChild(t);
+    return wrap;
+  }
+
+  // A per-row 12-month table with a Total column (and a Total row).
+  function kpiMonthTable(label, rows, extraHead, extra) {
+    const head = [label].concat(KPI_MONTHS, ['Total'], extraHead || []);
+    const body = rows.map(function (r) { return [r.label].concat(r.months, [kpiSum(r.months)], extra ? extra(r) : []); });
+    let total = null;
+    if (rows.length > 1) {
+      const months = KPI_MONTHS.map(function (_, i) { return kpiSum(rows.map(function (r) { return r.months[i]; })); });
+      total = ['Total'].concat(months, [kpiSum(months)], extra ? extra(null, rows) : []);
+    }
+    return kpiTable(head, body, total);
+  }
+
+  function kpiTile(num, label, sub) {
+    const t = kpiEl('div', 'kpi-tile');
+    t.appendChild(kpiEl('div', 'kpi-num', num));
+    t.appendChild(kpiEl('div', 'kpi-lab', label));
+    if (sub) t.appendChild(kpiEl('div', 'kpi-sub', sub));
+    return t;
+  }
+
+  function residentLabel(r) { return r.resident + ' · ' + r.location; }
+
+  const KPI_RENDER = {
+    exceptional: function (d, card) {
+      const rows = d.rows.filter(function (r) { return r.tracked; }).map(function (r) { return { label: residentLabel(r), months: r.months }; });
+      card.appendChild(rows.length ? kpiMonthTable('Resident', rows) : kpiEl('p', 'meta', 'No exceptional days recorded yet.'));
+      if (d.notTracked && d.notTracked.length) card.appendChild(kpiEl('p', 'kpi-warn', 'Not tracked (no Exceptional Day question on the daily note): ' + d.notTracked.join(', ') + '.'));
+      return [kpiTile(String(d.total), 'Exceptional days')];
+    },
+    outings: function (d, card) {
+      const rows = d.rows.map(function (r) { return { label: residentLabel(r), months: r.months, chosen: r.chosen, smallGroup: r.smallGroup }; });
+      card.appendChild(rows.length ? kpiMonthTable('Resident', rows, ['Their choice', 'Group of 3 or fewer'], function (r, all) {
+        if (!r) return [kpiSum(all.map(function (x) { return x.chosen; })), kpiSum(all.map(function (x) { return x.smallGroup; }))];
+        return [r.chosen, r.smallGroup];
+      }) : kpiEl('p', 'meta', 'No residents on file.'));
+      return [kpiTile(String(d.total), 'Community outings')];
+    },
+    interviews: function (d, card) {
+      card.appendChild(d.rows.length ? kpiTable(['Resident', 'Monthly interviews', 'Quarterly satisfaction', 'Last interview'],
+        d.rows.map(function (r) { return [residentLabel(r), r.interviews, r.satisfaction, r.last ? formatDate(r.last) : '—']; }),
+        d.rows.length > 1 ? ['Total', d.interviews, d.satisfaction, ''] : null) : kpiEl('p', 'meta', 'No residents on file.'));
+      (d.problems || []).forEach(function (p) { card.appendChild(kpiEl('p', 'kpi-warn', p)); });
+      return [kpiTile(String(d.interviews), 'Resident interviews'), kpiTile(String(d.satisfaction), 'Satisfaction interviews', 'quarterly')];
+    },
+    checkins: function (d, card) {
+      const rows = d.rows.map(function (r) {
+        return { label: r.location, months: r.sponsor.map(function (n, i) { return n + r.dsp[i]; }), sponsor: r.sponsorTotal, dsp: r.dspTotal, flagged: r.flagged };
+      });
+      card.appendChild(kpiMonthTable('Location', rows, ['Sponsor', 'DSP', 'Location not confirmed'], function (r, all) {
+        if (!r) return [d.sponsor, d.dsp, d.flagged];
+        return [r.sponsor, r.dsp, r.flagged];
+      }));
+      return [kpiTile(String(d.sponsor), 'Sponsor check-ins', 'in person'), kpiTile(String(d.dsp), 'DSP check-ins', 'in person')];
+    },
+    staffVoice: function (d, card) {
+      card.appendChild(kpiTable(['Location', 'Recommendations', 'Implemented', 'Avg days to respond', 'Concerns', 'Avg days to respond'],
+        d.rows.map(function (r) { return [r.location, r.recommendations, r.implemented, kpiFmt(r.recAvgDays), r.concerns, kpiFmt(r.conAvgDays)]; }),
+        d.rows.length > 1 ? ['Total', d.recommendations, d.implemented, kpiFmt(d.recAvgDays), d.concerns, kpiFmt(d.conAvgDays)] : null));
+      if (d.waiting && d.waiting.length) {
+        card.appendChild(kpiEl('p', 'kpi-warn', d.waiting.length + ' waiting for a first response:'));
+        card.appendChild(kpiTable(['Tracking code', 'Type', 'Location', 'Submitted', 'Days waiting'],
+          d.waiting.map(function (w) { return [w.code, w.type, w.location, formatDate(w.submitted), w.days]; })));
+      }
+      return [
+        kpiTile(d.implemented + ' of ' + d.recommendations, 'Staff recommendations implemented'),
+        kpiTile(kpiDays(d.recAvgDays), 'Avg response, recommendations'),
+        kpiTile(kpiDays(d.conAvgDays), 'Avg response, concerns')
+      ];
+    },
+    qi: function (d, card) {
+      const rows = d.rows.map(function (r) { return [r.location, r.completed]; });
+      if (d.agencyWide) rows.push(['Agency-wide', d.agencyWide]);
+      card.appendChild(kpiTable(['Location', 'Completed'], rows, ['Total', d.total]));
+      if (d.items.length) card.appendChild(kpiTable(['Item', 'Improvement', 'Completed', 'Where'], d.items.map(function (i) { return [i.id, { text: i.title, wrap: true }, formatDate(i.completed), i.where]; })));
+      card.appendChild(kpiEl('p', 'kpi-note', 'From ' + d.workbook + '.'));
+      return [kpiTile(String(d.total), 'Quality improvements implemented')];
+    },
+    caps: function (d, card) {
+      card.appendChild(kpiTable(['Location', 'Inspections', 'Citations', 'Repeat', 'Open', 'Closed'],
+        d.rows.map(function (r) { return [r.location, r.inspections, r.citations, r.repeat, r.open, r.closed]; }),
+        d.rows.length > 1 ? ['Total', kpiSum(d.rows.map(function (r) { return r.inspections; })), d.total, kpiSum(d.rows.map(function (r) { return r.repeat; })), kpiSum(d.rows.map(function (r) { return r.open; })), kpiSum(d.rows.map(function (r) { return r.closed; }))] : null));
+      card.appendChild(kpiEl('p', 'kpi-note', 'From ' + d.workbook + '.'));
+      return [kpiTile(String(d.total), 'CAP citations')];
+    },
+    training: function (d, card) {
+      card.appendChild(kpiEl('p', 'meta', 'Developed this year: ' + d.developedTotal + (d.developed.length ? ' (' + d.developed.map(function (m) { return m.title; }).join(', ') + ')' : '') + '.'));
+      card.appendChild(kpiTable(['Location', 'DSP', 'Sponsor', 'Other', 'Total'],
+        d.rows.map(function (r) { return [r.location, r.dsp, r.sponsor, r.other, r.dsp + r.sponsor + r.other]; }),
+        d.rows.length > 1 ? ['Total', d.dsp, d.sponsor, d.completed - d.dsp - d.sponsor, d.completed] : null));
+      return [kpiTile(String(d.developedTotal), 'Modules developed'), kpiTile(String(d.dsp + d.sponsor), 'Modules completed', 'by DSPs and sponsors')];
+    },
+    pipeline: function (d, card) {
+      card.appendChild(kpiTable(['Branch', 'Received', 'Open now', 'Results', 'Not a fit / withdrew'],
+        d.rows.map(function (r) { return [r.branch, r.received, r.open, r.results, r.closed]; })));
+      return [kpiTile(String(kpiSum(d.rows.map(function (r) { return r.received; }))), 'Pipeline referrals', d.rows.map(function (r) { return r.branch + ' ' + r.received; }).join(' · '))];
+    }
+  };
+
+  function kpiFillLocations(locations) {
+    if (kpiLocationsKnown || !locations || !locations.length) return;
+    const sel = document.getElementById('kpi-location');
+    locations.forEach(function (l) { const o = kpiEl('option', '', l); o.value = l; sel.appendChild(o); });
+    kpiLocationsKnown = true;
+  }
+
+  function loadKpisDashboard() {
+    const yearSel = document.getElementById('kpi-year');
+    if (!yearSel.options.length) {
+      const now = new Date().getFullYear();
+      for (let y = now; y >= 2024; y--) { const o = kpiEl('option', '', String(y)); o.value = String(y); yearSel.appendChild(o); }
+    }
+    const year = yearSel.value;
+    const location = document.getElementById('kpi-location').value;
+    const run = ++kpiRun;
+    const tiles = document.getElementById('kpi-tiles');
+    const cards = document.getElementById('kpi-cards');
+    tiles.innerHTML = '';
+    cards.innerHTML = '';
+    document.getElementById('kpi-asof').textContent = '';
+    const tileSlots = {};
+    KPI_CARDS.forEach(function (c) {
+      const slot = kpiEl('div'); slot.style.display = 'contents'; tiles.appendChild(slot); tileSlots[c.key] = slot;
+      const card = kpiEl('div', 'kpi-card');
+      card.appendChild(kpiEl('h3', '', c.title));
+      const body = kpiEl('div');
+      body.appendChild(kpiEl('p', 'loading-text', 'Loading…'));
+      card.appendChild(body);
+      cards.appendChild(card);
+      apiFetch('/get-kpis?section=' + c.key + '&year=' + encodeURIComponent(year) + (location ? '&location=' + encodeURIComponent(location) : '')).then(function (d) {
+        if (run !== kpiRun) return;
+        body.innerHTML = '';
+        kpiFillLocations(location ? null : d.locations);
+        document.getElementById('kpi-asof').textContent = d.current ? 'Year to date, through ' + formatDate(d.asOf) + '.' : 'Full year ' + d.year + '.';
+        const made = KPI_RENDER[c.key](d, body) || [];
+        made.forEach(function (t) { slot.appendChild(t); });
+        if (d.note) body.appendChild(kpiEl('p', 'kpi-note', d.note));
+      }).catch(function (e) {
+        if (run !== kpiRun) return;
+        body.innerHTML = '';
+        body.appendChild(kpiEl('p', 'kpi-warn', 'Couldn’t load: ' + e.message));
+      });
+    });
+  }
+
+  document.getElementById('kpi-year').addEventListener('change', loadKpisDashboard);
+  document.getElementById('kpi-location').addEventListener('change', loadKpisDashboard);
+  document.getElementById('kpi-refresh').addEventListener('click', loadKpisDashboard);
 
   // --- Boot ---
   const stored = getStoredSession();

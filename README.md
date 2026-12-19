@@ -2720,6 +2720,26 @@ don't show up (… → Connections); fill in Phone Number, Email and SMS
 Consent Status on ASRS People; add `ZAPIER_MODULE_CERTIFICATE_WEBHOOK_URL`
 in Netlify (see below for making room under the 4 KB limit).
 
+### KPIs (admin dashboard; read only)
+
+`get-kpis?section=<name>&year=yyyy[&location=Name]` (lib/kpis.js). One request per card, limited to the admin's granted
+locations, so a source that can't be read only blanks its own card. Nothing is written. Residents show as initials.
+
+| Card | Counted from |
+|---|---|
+| Exceptional days by resident, by month | Daily Progress Note Answers: Exceptional Day question answered Yes. Residents without that question are listed as not tracked. |
+| Community outings by resident, by month | Daily Progress Notes: Community Outing = Yes (plus who chose it and group of 3 or fewer) |
+| Resident interviews and satisfaction | Questionnaire Responses (Audience Resident); Quarterly Reporting step Client Satisfaction Interview marked Done |
+| In-person check-ins | Liaison Visits: completed On-site Visits. Sponsor Site Visit = sponsor, Group Home Site Visit = DSP. "Location not confirmed" = Too far away or Location not shared. |
+| Staff Voice | Concerns Tracker (written by asrscompliance.com; ID `CONCERNS_TRACKER_DS_ID`). Response time = submission to the first `[date]` entry in Admin Response. Implemented / Implemented Date are set by hand in Notion; the website doesn't touch them. |
+| Quality improvements implemented | Risk Tool > Improvement Items: Status Completed with a Completed date in the year, by Location / service (no home named = agency-wide). The workbook is the one the QI & RM monthly report uses. |
+| DBHDS CAP citations | Risk Tool > CAP Tracker, by inspection date |
+| Training modules | Modules created in the year; Module Assignments completed in the year, by role |
+| Pipeline by branch | ASRS Growth > Referrals (`REFERRALS_DS_ID`), agency-wide |
+
+The Concerns Tracker and Referrals databases must be shared with the app's Notion integration (••• > Connections);
+until they are, those two cards say so.
+
 ### Monthly Location Compliance Report: capture additions (round 1)
 
 The ASRS-520-03 Monthly Location Compliance Report will be generated as a
