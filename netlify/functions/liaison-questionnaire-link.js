@@ -3,7 +3,8 @@ const qn = require('./lib/questionnaires');
 
 // The Jotform link for a questionnaire, prefilled for this home, resident,
 // person and liaison, with the signed app_tracking value.
-//   GET ?audience=Resident|Sponsor|DSP&resident=AR&spokeWith=Name
+//   GET ?audience=Resident&resident=AR          (resident interview)
+//   GET ?audience=Sponsor|DSP&spokeWith=Name     (Sponsor/DSP Questionnaire; no resident)
 exports.handler = async function (event) {
   if (event.httpMethod !== 'GET') return { statusCode: 405, body: 'Method not allowed' };
   try {
@@ -11,13 +12,17 @@ exports.handler = async function (event) {
     const q = event.queryStringParameters || {};
     if (qn.AUDIENCES.indexOf(q.audience) === -1) throw lz.httpError(400, 'Choose a questionnaire.');
     const residents = (session.residentInitials || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-    if (q.resident && residents.indexOf(q.resident) === -1) throw lz.httpError(403, 'That resident isn\'t at this home.');
-    const link = qn.pickLink(await qn.activeLinks(), session.location, q.audience);
-    if (!link) throw lz.httpError(404, 'No ' + q.audience.toLowerCase() + ' questionnaire is set up for ' + session.location + ' yet. Add one in the Questionnaire Links table in Notion.');
+    const isResident = q.audience === 'Resident';
+    if (isResident && !q.resident) throw lz.httpError(400, 'Choose a resident.');
+    if (isResident && residents.indexOf(q.resident) === -1) throw lz.httpError(403, 'That resident isn\'t at this home.');
+    if (!isResident && !String(q.spokeWith || '').trim()) throw lz.httpError(400, 'Say who you\'re completing this with.');
+    const links = await qn.activeLinks();
+    const link = isResident ? qn.pickLink(links, session.location, 'Resident') : qn.pickStaffLink(links, session.location);
+    if (!link) throw lz.httpError(404, 'No ' + (isResident ? 'resident interview' : 'Sponsor/DSP questionnaire') + ' is set up for ' + session.location + ' yet. Add one in the Questionnaire Links table in Notion.');
     const payload = {
       a: q.audience,
       l: session.location,
-      r: q.resident || '',
+      r: isResident ? q.resident : '',
       s: String(q.spokeWith || '').slice(0, 80),
       n: session.name || session.email,
       e: session.email,

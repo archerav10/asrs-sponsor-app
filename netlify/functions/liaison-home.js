@@ -3,7 +3,8 @@ const qn = require('./lib/questionnaires');
 
 // The Liaison section of the home screen for the selected home: on-site
 // visit and weekly call status (and any draft in progress), plus the
-// resident interview and sponsor/DSP questionnaire status per resident.
+// resident interview status per resident and the Sponsor/DSP Questionnaire
+// status per staff member at the home (ASRS People).
 exports.handler = async function (event) {
   if (event.httpMethod !== 'GET') return { statusCode: 405, body: 'Method not allowed' };
   try {
@@ -25,10 +26,21 @@ exports.handler = async function (event) {
     const staffAudience = home.homeType === 'Group Home' ? 'DSP' : 'Sponsor';
 
     const questionnaires = [];
+    const residentFormSet = !!qn.pickLink(links, location, 'Resident');
     residents.forEach(function (r) {
-      ['Resident', staffAudience].forEach(function (audience) {
-        const st = qn.monthStatus(responses, audience, r, today, lz.previousPeriod);
-        questionnaires.push({ audience: audience, resident: r, status: st.status, last: st.last, available: !!qn.pickLink(links, location, audience) });
+      const st = qn.monthStatus(responses, 'Resident', r, today, lz.previousPeriod);
+      questionnaires.push({ audience: 'Resident', resident: r, status: st.status, last: st.last, available: residentFormSet });
+    });
+    // One Sponsor/DSP Questionnaire per active staff member; with nobody on
+    // file, one for the home that asks who the liaison is with.
+    const staffFormSet = !!qn.pickStaffLink(links, location);
+    const people = staff.length ? staff : [{ name: '', role: '' }];
+    people.forEach(function (p) {
+      const st = qn.staffStatus(responses, p.name, today, lz.previousPeriod);
+      questionnaires.push({
+        audience: p.name ? qn.staffAudienceForRole(p.role) : staffAudience,
+        person: p.name, role: p.role || '', resident: '',
+        status: st.status, last: st.last, available: staffFormSet
       });
     });
 

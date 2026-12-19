@@ -370,9 +370,9 @@ async function areaJ(ctx) {
   const missed = weeks.length - covered.length - (openWeek ? 1 : 0);
   items.push(item(missed > 0 ? (ctx.final ? 'r' : 'y') : weeks.length ? 'g' : 'm', 'Weekly check-in calls', covered.length + ' of ' + weeks.length + ' weeks' + (ctx.final ? '' : ' so far') + (calls.length ? ' (' + calls.sort().map(fmtShort).join(', ') + ')' : '') + (openWeek ? '; this week’s call still due.' : '.'), 'Liaison Visits'));
   const responses = (await qn.responsesForLocation(ctx.location)).filter(function (x) { return x.period === ctx.month && x.audience !== 'Resident'; });
-  const audience = ctx.homeType === 'Group Home' ? 'DSP' : 'Sponsor';
-  const q = responses.filter(function (x) { return x.audience === audience; });
-  items.push(item(q.length ? 'g' : notDone(ctx), audience + ' questionnaire', q.length ? q.map(function (x) { return fmt(x.submittedAt) + (x.spokeWith ? ' with ' + x.spokeWith : ''); }).join('; ') + '.' : (ctx.final ? 'Not done in ' + ctx.monthName + '.' : 'Not done yet this month.'), 'Liaison · ' + audience + ' Questionnaire'));
+  // Sponsor/DSP Questionnaire: one form for both; either audience counts.
+  const q = responses.filter(function (x) { return qn.STAFF_AUDIENCES.indexOf(x.audience) !== -1; });
+  items.push(item(q.length ? 'g' : notDone(ctx), 'Sponsor/DSP questionnaire', q.length ? q.map(function (x) { return fmt(x.submittedAt) + (x.spokeWith ? ' with ' + x.spokeWith : ''); }).join('; ') + '.' : (ctx.final ? 'Not done in ' + ctx.monthName + '.' : 'Not done yet this month.'), 'Liaison · Sponsor/DSP Questionnaire'));
   return items;
 }
 

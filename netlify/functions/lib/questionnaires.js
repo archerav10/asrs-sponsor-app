@@ -16,6 +16,10 @@ const { id: configId } = require('./ids');
 const LINKS_DB_ID = configId('QUESTIONNAIRE_LINKS_DB_ID');
 const RESPONSES_DB_ID = configId('QUESTIONNAIRE_RESPONSES_DB_ID');
 const AUDIENCES = ['Resident', 'Sponsor', 'DSP'];
+// The Sponsor/DSP Questionnaire is one form about the staff member, not a
+// resident. Responses keep Audience Sponsor or DSP (from the person's role
+// in ASRS People) so reports can still tell them apart.
+const STAFF_AUDIENCES = ['Sponsor', 'DSP'];
 
 function httpError(status, message) { const e = new Error(message); e.statusCode = status; return e; }
 
@@ -62,6 +66,23 @@ async function activeLinks() {
 function pickLink(links, location, audience) {
   return links.filter(function (l) { return l.audience === audience && l.location === location; })[0] ||
     links.filter(function (l) { return l.audience === audience && (l.location === 'All Homes' || !l.location); })[0] || null;
+}
+
+// The Sponsor/DSP Questionnaire form: one form serves both. A home's own
+// row wins over All Homes; at each level the Sponsor row comes first, so
+// the DSP row is only a fallback.
+function pickStaffLink(links, location) {
+  const at = function (loc) {
+    return links.filter(function (l) { return l.audience === 'Sponsor' && loc(l); })[0] ||
+      links.filter(function (l) { return l.audience === 'DSP' && loc(l); })[0];
+  };
+  return at(function (l) { return l.location === location; }) ||
+    at(function (l) { return l.location === 'All Homes' || !l.location; }) || null;
+}
+
+// Sponsor -> Sponsor; DSP, Secondary DSP and any other staff role -> DSP.
+function staffAudienceForRole(role) {
+  return /sponsor/i.test(String(role || '')) ? 'Sponsor' : 'DSP';
 }
 
 // ---- Tracking value ----
@@ -238,6 +259,20 @@ function monthStatus(responses, audience, resident, today, previousPeriod) {
   return { status: status, last: last ? { date: String(last.submittedAt).slice(0, 10), spokeWith: last.spokeWith, liaison: last.liaison } : null };
 }
 
+// Status for one staff member this month, matched by the name recorded as
+// Spoke With on any Sponsor/DSP response (older per-resident ones count).
+// With no name, any Sponsor/DSP response at the home counts.
+function staffStatus(responses, person, today, previousPeriod) {
+  const norm = function (s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); };
+  const who = norm(person);
+  const period = String(today).slice(0, 7);
+  const mine = responses.filter(function (r) { return STAFF_AUDIENCES.indexOf(r.audience) !== -1 && (!who || norm(r.spokeWith) === who); })
+    .sort(function (a, b) { return a.submittedAt < b.submittedAt ? 1 : -1; });
+  const last = mine[0] || null;
+  const status = !last ? 'red' : last.period === period ? 'green' : last.period === previousPeriod(period) ? 'yellow' : 'red';
+  return { status: status, last: last ? { date: String(last.submittedAt).slice(0, 10), spokeWith: last.spokeWith, liaison: last.liaison } : null };
+}
+
 async function buildResponsePdf(payload, info) {
   const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
   const doc = await PDFDocument.create();
@@ -264,7 +299,7 @@ async function buildResponsePdf(payload, info) {
       flush();
     });
   }
-  const title = payload.a === 'Resident' ? 'Resident Interview' : payload.a + ' Questionnaire';
+  const title = payload.a === 'Resident' ? 'Resident Interview' : 'Sponsor/DSP Questionnaire';
   draw('Arch Support Residential Services', { size: 10, color: rgb(0.3, 0.3, 0.3) });
   draw(info.formTitle || title, { size: 16, bold: true });
   y -= 4;
@@ -280,7 +315,7 @@ async function buildResponsePdf(payload, info) {
 }
 
 module.exports = {
-  AUDIENCES, httpError, activeLinks, pickLink, signTracking, verifyTracking, buildFormUrl,
+  AUDIENCES, STAFF_AUDIENCES, httpError, activeLinks, pickLink, pickStaffLink, staffAudienceForRole, staffStatus, signTracking, verifyTracking, buildFormUrl,
   parsePrefillNames, recordOpened, findOpened, openedByTracking, markOpenedUsed,
   responsesForLocation, responseBySubmission, createResponse, responseFromPage, monthStatus, buildResponsePdf,
   RESPONSES_DB_ID

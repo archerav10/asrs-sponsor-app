@@ -46,7 +46,10 @@ exports.handler = async function (event) {
       if (fullName) folders = [{ name: payload.l, create: false }, { name: 'Residents', create: false }, { name: fullName, create: false }, { name: 'Resident Interviews', create: true }];
     }
     const what = payload.a === 'Resident' ? 'ResidentInterview' : payload.a + 'Questionnaire';
-    const filename = String(info.submittedAt).slice(0, 10) + '_' + lz.safePart(payload.l) + '_' + (payload.r ? lz.safePart(payload.r) + '_' : '') + what + '.pdf';
+    // Sponsor/DSP questionnaires have no resident: the person's name keeps
+    // two on the same day from sharing a filename.
+    const who = payload.r || (payload.a !== 'Resident' ? payload.s : '');
+    const filename = String(info.submittedAt).slice(0, 10) + '_' + lz.safePart(payload.l) + '_' + (who ? lz.safePart(who) + '_' : '') + what + '.pdf';
     try {
       const pdf = await qn.buildResponsePdf(payload, info);
       await lz.sendForFiling(pdf, lz.filingTicket('questionnaire', page.id, payload.l, folders, filename), filename, process.env.URL);
