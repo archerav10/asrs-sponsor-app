@@ -28,6 +28,9 @@ const IDS = {
   // and ASRS Growth > Referrals.
   CONCERNS_TRACKER_DS_ID: '11c2206c-72a0-4ace-9432-711a83208590',
   REFERRALS_DS_ID: '431ff13f-62f9-8155-81f6-000bf2b5bab4',
+  // Focus List (admin dashboard): the Focus Roster and Monthly Focus Goals data sources.
+  FOCUS_ROSTER_DS_ID: '43aff13f-62f9-81cb-8f68-000bc6e767a9',
+  FOCUS_GOALS_DS_ID: '43aff13f-62f9-81d9-bf87-000be5c48600',
   WEEKLY_FOCUS_DB_ID: 'e0ab3391-ddb7-45d8-9ca6-9f1aed7f1a23',
   WEEKLY_FOCUS_RESPONSES_DB_ID: '42a2aa61-dc05-4fe7-95fa-ca147346b783',
   FACILITY_REPORTING_ROOT_FOLDER_ID: '19lpJYy9FIKZAb1aacyTrOpVNv-y05Gdv',

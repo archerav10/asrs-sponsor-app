@@ -395,6 +395,76 @@
   .ap-setup-row { display: flex; flex-direction: column; gap: 4px; }
   /* Sponsor Intake */
   main.wide { max-width: 760px; }
+  /* Focus List tab */
+  #focus-tab-content select, .fl-drawer select, .fl-drawer input[type=text], .fl-drawer input[type=date], .fl-drawer textarea { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--ink); }
+  .fl-btn { width: auto; margin: 0; border: 0; border-radius: 8px; background: var(--forest); color: #fff; font-weight: 600; font-size: 14px; padding: 9px 14px; cursor: pointer; }
+  .fl-btn.fl-ghost { background: transparent; color: var(--forest); border: 1px solid var(--forest); }
+  .fl-btn.fl-small { padding: 6px 10px; font-size: 13px; }
+  .fl-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+  .fl-tile { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+  .fl-tile .n { font-size: 24px; font-weight: 700; line-height: 1.1; }
+  .fl-tile .l { font-size: 12px; color: #666; margin-top: 2px; }
+  .fl-tile.red .n { color: var(--error); } .fl-tile.amber .n { color: #9a7a12; } .fl-tile.green .n { color: #1B7A3D; }
+  .fl-tile.sel { outline: 2px solid var(--forest); }
+  .fl-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .fl-spacer { flex: 1; }
+  #focus-tab-content .fl-toolbar select { width: auto; margin: 0; }
+  .fl-seg { display: inline-flex; border: 1px solid var(--forest); border-radius: 8px; overflow: hidden; }
+  .fl-seg button { width: auto; margin: 0; border: 0; border-radius: 0; background: #fff; color: var(--forest); font-weight: 600; font-size: 14px; padding: 8px 12px; }
+  .fl-seg button.on { background: var(--forest); color: #fff; }
+  .fl-warn { background: #FFF4F2; border: 1px solid #F0C9C4; border-radius: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+  .fl-warn b { color: var(--error); }
+  .fl-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .fl-chip { width: auto; margin: 0; font-size: 13px; font-weight: 400; border: 1px solid var(--border); background: #fff; color: var(--ink); border-radius: 14px; padding: 4px 10px; }
+  .fl-type { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 7px; border-radius: 10px; background: #eee; color: #555; }
+  .fl-type.Resident { background: #E3EDFB; color: #1d4f91; } .fl-type.Sponsor { background: #E2F2E7; color: #1B6B37; } .fl-type.DSP { background: #EFE6F8; color: #5b2f8a; } .fl-type.Facility { background: #FBEBDD; color: #8a4b13; }
+  .fl-group-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #777; margin: 22px 0 8px; }
+  .fl-group-title .count { text-transform: none; letter-spacing: 0; font-weight: 600; color: #555; }
+  .fl-group-title .fl-btn { text-transform: none; letter-spacing: 0; margin-left: auto; }
+  .fl-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
+  .fl-card.late { border-left: 4px solid var(--error); } .fl-card.soon { border-left: 4px solid #C9A227; }
+  .fl-row1 { display: flex; gap: 10px; align-items: flex-start; }
+  .fl-goal { font-size: 15px; font-weight: 600; flex: 1; }
+  .fl-pill { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 12px; white-space: nowrap; background: #ECECEC; color: #555; }
+  .fl-pill.InProgress { background: #E3EDFB; color: #1d4f91; } .fl-pill.Done { background: #E2F2E7; color: #1B6B37; } .fl-pill.Dropped { background: #F8E1E0; color: #8f1d17; } .fl-pill.Carried { background: #FDEBD8; color: #8a4b13; }
+  .fl-meta { font-size: 13px; color: #555; margin-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .fl-meta .late { color: var(--error); font-weight: 700; } .fl-meta .soon { color: #9a7a12; font-weight: 700; }
+  .fl-note { margin-top: 8px; font-size: 13.5px; background: #F7F5EF; border-radius: 6px; padding: 8px 10px; }
+  .fl-note .when { color: #777; font-size: 12px; }
+  .fl-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .fl-history { margin: 10px 0 0; padding: 0 0 0 14px; border-left: 2px solid var(--border); font-size: 13px; color: #444; display: none; }
+  .fl-history.open { display: block; }
+  .fl-history li { list-style: none; margin: 0 0 6px; }
+  .fl-history .d { color: #777; font-size: 12px; }
+  .fl-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--border); font-size: 13.5px; }
+  .fl-table th, .fl-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #EEE9DD; vertical-align: top; }
+  .fl-table th { background: #F1EEE5; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #666; }
+  .fl-ontime { color: #1B7A3D; font-weight: 600; } .fl-lated { color: var(--error); font-weight: 600; }
+  .fl-printbox { background: #fff; border: 1px solid var(--forest); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 14px; }
+  .fl-printbox h4 { margin: 0 0 4px; font-size: 15px; }
+  .fl-printbox .cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 14px; margin: 8px 0; }
+  .fl-printbox .typehead { grid-column: 1 / -1; font-size: 13px; font-weight: 700; letter-spacing: 0; color: #777; margin-top: 8px; }
+  label.fl-check { display: flex; align-items: center; gap: 6px; font-weight: 400; margin: 4px 0; font-size: 14px; }
+  label.fl-check input { width: auto; margin: 0; }
+  .fl-printbox .opts { display: flex; flex-wrap: wrap; gap: 4px 18px; border-top: 1px solid #EEE9DD; padding-top: 8px; margin-top: 6px; }
+  .fl-printbox .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .fl-link { width: auto; margin: 0; padding: 0; background: none; border: 0; color: var(--forest); font-size: 13px; font-weight: 600; text-decoration: underline; }
+  .fl-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 50; }
+  .fl-scrim.open { display: block; }
+  .fl-drawer { position: fixed; top: 0; right: 0; height: 100%; width: 420px; max-width: 100%; background: var(--cream); box-shadow: -4px 0 20px rgba(0,0,0,.2); padding: 20px 22px 40px; overflow: auto; transform: translateX(100%); transition: transform .2s; z-index: 51; visibility: hidden; }
+  .fl-drawer.open { transform: none; visibility: visible; }
+  .fl-drawer h3 { margin: 0 0 2px; font-size: 18px; }
+  .fl-d-sub { font-size: 13px; color: #666; margin: 0; }
+  .fl-drawer label { display: block; font-size: 13px; font-weight: 700; margin: 14px 0 5px; }
+  .fl-drawer label.fl-check { display: flex; font-weight: 400; }
+  .fl-drawer select, .fl-drawer input[type=date], .fl-drawer input[type=text], .fl-drawer textarea { width: 100%; }
+  .fl-drawer textarea { min-height: 70px; resize: vertical; }
+  .fl-hint { font-size: 12px; color: #777; margin: 4px 0 0; }
+  .fl-doneonly { display: none; } .fl-drawer.isclosed .fl-doneonly { display: block; }
+  .fl-drawer.isdropped .fl-outcome-wrap { display: none; }
+  .fl-d-actions { display: flex; gap: 8px; margin-top: 20px; }
+  .fl-d-actions .fl-btn:first-child { flex: 1; }
+  @media (max-width: 640px) { .fl-tiles { grid-template-columns: repeat(3, 1fr); } }
   .kpi-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 0 0 6px; }
   .kpi-filters label { margin: 0; font-size: 13px; }
   .kpi-filters select { display: block; margin-top: 4px; padding: 8px 10px; font-size: 15px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
@@ -698,6 +768,7 @@
       <button class="tab-button" id="tab-modules" type="button">Training Modules</button>
       <button class="tab-button" id="tab-reports" type="button">Reports</button>
       <button class="tab-button" id="tab-kpis" type="button">KPIs</button>
+      <button class="tab-button" id="tab-focus" type="button">Focus List</button>
     </div>
 
     <div id="mar-tab-content">
@@ -925,8 +996,63 @@
       <div id="kpi-cards"></div>
     </div>
 
+    <div id="focus-tab-content" style="display:none;">
+      <p class="meta" style="margin: -6px 0 14px; font-size: 13px; color: #777;">One standing list of focus tasks for every resident, sponsor, DSP and home on the Focus Roster. Tasks stay open until they&rsquo;re done or dropped; every active one should always have an open task. Residents show as initials.</p>
+      <p class="error-text" id="fl-error"></p>
+      <div class="fl-tiles" id="fl-tiles"></div>
+      <div class="fl-warn" id="fl-nogoal" style="display:none"></div>
+      <div class="fl-toolbar">
+        <div class="fl-seg"><button type="button" id="fl-v-open" class="on">Open</button><button type="button" id="fl-v-done">Completed &middot; last 60 days</button></div>
+        <select id="fl-f-type" aria-label="Who"><option value="">Everyone</option><option>Resident</option><option>Sponsor</option><option>DSP</option><option value="Facility">Home</option></select>
+        <select id="fl-f-loc" aria-label="Home"><option value="">All my homes</option></select>
+        <span class="fl-spacer"></span>
+        <button type="button" class="fl-btn fl-ghost" id="fl-print">Print / PDF</button>
+        <button type="button" class="fl-btn" id="fl-add">+ Add task</button>
+      </div>
+      <div class="fl-printbox" id="fl-printbox" style="display:none"></div>
+      <div id="fl-list"><p class="loading-text">Loading&hellip;</p></div>
+    </div>
+
     <button class="logout-link" id="logout-link">Log out</button>
   </section>
+  <!-- Focus List: add / update task panel -->
+  <div class="fl-scrim" id="fl-scrim"></div>
+  <aside class="fl-drawer" id="fl-drawer" aria-hidden="true">
+    <h3 id="fl-d-title">Update task</h3>
+    <p class="fl-d-sub" id="fl-d-sub"></p>
+    <div id="fl-d-add">
+      <label for="fl-d-who">For</label>
+      <select id="fl-d-who"></select>
+    </div>
+    <label for="fl-d-goal">Task</label>
+    <input type="text" id="fl-d-goal" maxlength="300" placeholder="e.g. Plan a winter house outing">
+    <label for="fl-d-area">Focus area (optional)</label>
+    <select id="fl-d-area"></select>
+    <label for="fl-d-status">Status</label>
+    <select id="fl-d-status"></select>
+    <label for="fl-d-note">Status description</label>
+    <textarea id="fl-d-note" maxlength="1500" placeholder="Where it stands, in a line or two"></textarea>
+    <p class="fl-hint">Saved with today&rsquo;s date and your name. Earlier descriptions stay in the history.</p>
+    <label for="fl-d-target">Target date</label>
+    <input type="date" id="fl-d-target">
+    <p class="fl-hint">Changing it is recorded in the history (old &rarr; new date).</p>
+    <div class="fl-doneonly">
+      <label for="fl-d-done">Completion date</label>
+      <input type="date" id="fl-d-done">
+      <p class="fl-hint">Starts as today. Set the day it was actually finished.</p>
+      <div class="fl-outcome-wrap">
+        <label for="fl-d-outcome">Outcome (one line)</label>
+        <input type="text" id="fl-d-outcome" maxlength="500" placeholder="What came of it">
+        <label class="fl-check"><input type="checkbox" id="fl-d-story"> Use for story / QI report</label>
+      </div>
+    </div>
+    <p class="error-text" id="fl-d-error"></p>
+    <div class="fl-d-actions">
+      <button type="button" class="fl-btn" id="fl-d-save">Save</button>
+      <button type="button" class="fl-btn fl-ghost" id="fl-d-cancel">Cancel</button>
+    </div>
+  </aside>
+
 
   <!-- Screen 4: Annual Planning — per-resident checklist -->
   <section id="screen-annual-detail" class="screen">
@@ -1551,12 +1677,13 @@
     qi: { button: document.getElementById('tab-qi'), content: document.getElementById('qi-tab-content'), load: loadQiDashboard },
     modules: { button: document.getElementById('tab-modules'), content: document.getElementById('modules-tab-content'), load: loadModulesDashboard },
     reports: { button: document.getElementById('tab-reports'), content: document.getElementById('reports-tab-content'), load: loadReportsDashboard },
-    kpis: { button: document.getElementById('tab-kpis'), content: document.getElementById('kpis-tab-content'), load: loadKpisDashboard }
+    kpis: { button: document.getElementById('tab-kpis'), content: document.getElementById('kpis-tab-content'), load: loadKpisDashboard },
+    focus: { button: document.getElementById('tab-focus'), content: document.getElementById('focus-tab-content'), load: loadFocusList }
   };
   Object.keys(tabs).forEach(function (key) {
     tabs[key].button.addEventListener('click', function () {
       activeTabKey = key;
-      document.querySelector('main').classList.toggle('wide', key === 'intake' || key === 'kpis');
+      document.querySelector('main').classList.toggle('wide', key === 'intake' || key === 'kpis' || key === 'focus');
       Object.keys(tabs).forEach(function (otherKey) {
         tabs[otherKey].button.classList.toggle('active', otherKey === key);
         tabs[otherKey].content.style.display = otherKey === key ? '' : 'none';
@@ -9193,6 +9320,284 @@
   document.getElementById('kpi-year').addEventListener('change', loadKpisDashboard);
   document.getElementById('kpi-location').addEventListener('change', loadKpisDashboard);
   document.getElementById('kpi-refresh').addEventListener('click', loadKpisDashboard);
+
+  // ===== Focus List tab =====
+  // One standing list of focus tasks per resident / sponsor / DSP / home
+  // (Notion Focus Roster + Monthly Focus Goals, via get-focus-list,
+  // save-focus-task and focus-list-pdf). Not tied to a month.
+  const FL = { data: null, view: 'open', tile: '', editing: null, printing: false, picked: {} };
+  const FL_OPEN = ['Planned', 'In progress'];
+  const FL_TYPE_ORDER = { Resident: 0, Sponsor: 1, DSP: 2, Facility: 3 };
+  const FL_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function flEl(id) { return document.getElementById(id); }
+  function flEsc(s) { return escapeHtml(s == null ? '' : String(s)); }
+  function flFmt(iso, year) {
+    if (!iso) return '';
+    const p = String(iso).slice(0, 10).split('-');
+    const showYear = year === true || (year !== false && FL.data && p[0] !== FL.data.asOf.slice(0, 4));
+    return FL_MON[Number(p[1]) - 1] + ' ' + Number(p[2]) + (showYear ? ', ' + p[0] : '');
+  }
+  function flDays(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
+  function flTypeLabel(t) { return t === 'Facility' ? 'Home' : t; }
+  function flPill(s) { return s === 'In progress' ? 'InProgress' : s === 'Carried over' ? 'Carried' : s; }
+  function flPerson(id) { return (FL.data.roster.find(function (r) { return r.id === id; })) || { name: '(not on roster)', type: '', location: '' }; }
+  function flUrgency(t) {
+    if (FL_OPEN.indexOf(t.status) === -1 || !t.target) return '';
+    const d = flDays(FL.data.asOf, t.target);
+    return d < 0 ? 'late' : d <= 7 ? 'soon' : '';
+  }
+  function flRosterShown() {
+    const ty = flEl('fl-f-type').value, lo = flEl('fl-f-loc').value;
+    return FL.data.roster.filter(function (r) { return r.active && (!ty || r.type === ty) && (!lo || r.location === lo); });
+  }
+  function flTasksShown() {
+    const ids = flRosterShown().map(function (r) { return r.id; });
+    return FL.data.tasks.filter(function (t) { return ids.indexOf(t.who) !== -1; });
+  }
+  function flNoTask() {
+    return flRosterShown().filter(function (r) { return !FL.data.tasks.some(function (t) { return t.who === r.id && FL_OPEN.indexOf(t.status) !== -1; }); });
+  }
+
+  async function loadFocusList() {
+    flEl('fl-error').style.display = 'none';
+    if (!FL.data) flEl('fl-list').innerHTML = '<p class="loading-text">Loading&hellip;</p>';
+    try {
+      FL.data = await apiFetch('/get-focus-list');
+      const locSel = flEl('fl-f-loc'), keep = locSel.value;
+      const locs = Array.from(new Set(FL.data.roster.map(function (r) { return r.location; }).filter(Boolean))).sort();
+      locSel.innerHTML = '<option value="">All my homes</option>' + locs.map(function (l) { return '<option>' + flEsc(l) + '</option>'; }).join('');
+      locSel.value = locs.indexOf(keep) !== -1 ? keep : '';
+      flRender();
+    } catch (e) {
+      flEl('fl-list').innerHTML = '';
+      flEl('fl-error').textContent = e.message; flEl('fl-error').style.display = 'block';
+    }
+  }
+
+  function flRender() {
+    if (!FL.data) return;
+    const shown = flTasksShown();
+    const open = shown.filter(function (t) { return FL_OPEN.indexOf(t.status) !== -1; });
+    const late = open.filter(function (t) { return flUrgency(t) === 'late'; }).length;
+    const soon = open.filter(function (t) { return flUrgency(t) === 'soon'; }).length;
+    const done = shown.filter(function (t) { return t.status === 'Done'; }).length;
+    const none = flNoTask();
+    const tiles = [['', open.length, 'Open', ''], ['late', late, 'Past target', 'red'], ['soon', soon, 'Due in 7 days', 'amber'], ['done', done, 'Done · 60 days', 'green'], ['none', none.length, 'No open task', none.length ? 'red' : 'green']];
+    flEl('fl-tiles').innerHTML = tiles.map(function (t) {
+      return '<div class="fl-tile ' + t[3] + (t[0] && FL.tile === t[0] ? ' sel' : '') + '" data-k="' + t[0] + '" role="button" tabindex="0"><div class="n">' + t[1] + '</div><div class="l">' + t[2] + '</div></div>';
+    }).join('');
+    flEl('fl-tiles').querySelectorAll('.fl-tile').forEach(function (el) {
+      el.addEventListener('click', function () {
+        const k = el.getAttribute('data-k');
+        if (k === 'done') { flSetView('done'); return; }
+        if (k === 'none') { flEl('fl-nogoal').scrollIntoView({ behavior: 'smooth' }); return; }
+        FL.tile = FL.tile === k ? '' : k; flSetView('open');
+      });
+    });
+
+    const warn = flEl('fl-nogoal');
+    if (none.length) {
+      warn.style.display = 'block';
+      warn.innerHTML = '<b>' + none.length + ' with no open task.</b> Tap one to add a task for them.<div class="fl-chips">' +
+        none.map(function (r) { return '<button type="button" class="fl-chip" data-w="' + flEsc(r.id) + '">+ ' + flEsc(r.name) + ' <span class="fl-type ' + r.type + '">' + flTypeLabel(r.type) + '</span></button>'; }).join('') + '</div>';
+      warn.querySelectorAll('[data-w]').forEach(function (b) { b.addEventListener('click', function () { flOpenDrawer(null, b.getAttribute('data-w')); }); });
+    } else warn.style.display = 'none';
+
+    flEl('fl-list').innerHTML = FL.view === 'open' ? flOpenHtml(open) : flDoneHtml(shown);
+    const list = flEl('fl-list');
+    list.querySelectorAll('[data-e]').forEach(function (b) { b.addEventListener('click', function () { flOpenDrawer(flTask(b.getAttribute('data-e'))); }); });
+    list.querySelectorAll('[data-done]').forEach(function (b) { b.addEventListener('click', function () { flOpenDrawer(flTask(b.getAttribute('data-done')), null, 'Done'); }); });
+    list.querySelectorAll('[data-h]').forEach(function (b) { b.addEventListener('click', function () { flEl('flh-' + b.getAttribute('data-h')).classList.toggle('open'); }); });
+    list.querySelectorAll('[data-addfor]').forEach(function (b) { b.addEventListener('click', function () { flOpenDrawer(null, b.getAttribute('data-addfor')); }); });
+    const clr = flEl('fl-clear'); if (clr) clr.addEventListener('click', function () { FL.tile = ''; flRender(); });
+    if (FL.printing) flRenderPrint();
+  }
+  function flTask(pageId) { return FL.data.tasks.find(function (t) { return t.pageId === pageId; }); }
+
+  function flCard(t) {
+    const u = flUrgency(t), d = t.target ? flDays(FL.data.asOf, t.target) : null;
+    const tgt = !t.target ? '<span>No target date</span>' : u === 'late' ? '<span class="late">Target ' + flFmt(t.target) + ' · ' + (-d) + ' day' + (d === -1 ? '' : 's') + ' past</span>' :
+      u === 'soon' ? '<span class="soon">Target ' + flFmt(t.target) + ' · ' + (d === 0 ? 'today' : 'in ' + d + ' day' + (d === 1 ? '' : 's')) + '</span>' : '<span>Target ' + flFmt(t.target) + '</span>';
+    const lastBy = (t.history.find(function (h) { return h.note; }) || {}).by;
+    return '<div class="fl-card ' + u + '"><div class="fl-row1"><div class="fl-goal">' + flEsc(t.goal) + '</div><span class="fl-pill ' + flPill(t.status) + '">' + flEsc(t.status) + '</span></div>' +
+      '<div class="fl-meta">' + tgt + (t.area ? '<span>' + flEsc(t.area) + '</span>' : '') + (t.id ? '<span>#' + t.id + '</span>' : '') + '</div>' +
+      (t.note ? '<div class="fl-note">' + flEsc(t.note) + '<div class="when">' + flFmt(t.noteDate) + (lastBy ? ' · ' + flEsc(lastBy) : '') + '</div></div>' : '<div class="fl-note" style="color:#888">No status description yet.</div>') +
+      '<div class="fl-actions"><button type="button" class="fl-btn fl-small" data-e="' + t.pageId + '">Update</button><button type="button" class="fl-btn fl-small fl-ghost" data-done="' + t.pageId + '">&#10003; Mark done</button>' +
+      '<button type="button" class="fl-btn fl-small fl-ghost" data-h="' + t.pageId + '">History (' + t.history.length + ')</button></div>' +
+      '<ul class="fl-history" id="flh-' + t.pageId + '">' + (t.history.length ? t.history.map(function (h) { return '<li><span class="d">' + (h.date ? flFmt(h.date, true) : '') + (h.by ? ' · ' + flEsc(h.by) : '') + '</span><br><b>' + flEsc(h.what) + '</b>' + (h.note ? ' — ' + flEsc(h.note) : '') + '</li>'; }).join('') : '<li>No history yet.</li>') + '</ul></div>';
+  }
+
+  function flOpenHtml(open) {
+    let list = open;
+    if (FL.tile === 'late') list = list.filter(function (t) { return flUrgency(t) === 'late'; });
+    if (FL.tile === 'soon') list = list.filter(function (t) { return flUrgency(t) === 'soon'; });
+    list = list.slice().sort(function (a, b) { return (a.target || '9999') < (b.target || '9999') ? -1 : (a.target || '9999') > (b.target || '9999') ? 1 : 0; });
+    const whos = Array.from(new Set(list.map(function (t) { return t.who; }))).sort(function (a, b) {
+      const pa = flPerson(a), pb = flPerson(b);
+      return (FL_TYPE_ORDER[pa.type] - FL_TYPE_ORDER[pb.type]) || pa.name.localeCompare(pb.name);
+    });
+    if (!whos.length) return '<p class="help-text">Nothing open matches.' + (FL.tile ? ' <button type="button" class="fl-link" id="fl-clear">Show all open</button>' : '') + '</p>';
+    return (FL.tile ? '<p class="help-text">Showing <b>' + (FL.tile === 'late' ? 'past target' : 'due in 7 days') + '</b> · <button type="button" class="fl-link" id="fl-clear">show all open</button></p>' : '') +
+      whos.map(function (w) {
+        const p = flPerson(w), mine = list.filter(function (t) { return t.who === w; });
+        const lates = mine.filter(function (t) { return flUrgency(t) === 'late'; }).length;
+        const doneN = FL.data.tasks.filter(function (t) { return t.who === w && t.status === 'Done'; }).length;
+        return '<div class="fl-group-title">' + flEsc(p.name) + ' <span class="fl-type ' + p.type + '">' + flTypeLabel(p.type) + '</span>' +
+          (p.location && p.type !== 'Facility' && p.name.indexOf(p.location) === -1 ? '<span style="text-transform:none;font-weight:400">' + flEsc(p.location) + '</span>' : '') +
+          '<span class="count">' + mine.length + ' open' + (lates ? ' · <span style="color:var(--error)">' + lates + ' past target</span>' : '') + (doneN ? ' · ' + doneN + ' done in 60 days' : '') + '</span>' +
+          '<button type="button" class="fl-btn fl-small fl-ghost" data-addfor="' + w + '">+ Add task</button></div>' + mine.map(flCard).join('');
+      }).join('');
+  }
+
+  function flDoneHtml(shown) {
+    const list = shown.filter(function (t) { return FL_OPEN.indexOf(t.status) === -1; }).sort(function (a, b) { return a.completed < b.completed ? 1 : -1; });
+    const since = new Date(Date.parse(FL.data.asOf + 'T12:00:00Z') - FL.data.windowDays * 86400000).toISOString().slice(0, 10);
+    if (!list.length) return '<p class="help-text">Nothing completed since ' + flFmt(since, true) + '.</p>';
+    return '<p class="help-text" style="margin-bottom:8px">Closed ' + flFmt(since, true) + ' to today, newest first.</p><table class="fl-table"><tr><th>Completed</th><th>For</th><th>Task</th><th>Target</th><th>Outcome</th><th></th></tr>' +
+      list.map(function (t) {
+        const p = flPerson(t.who), late = t.target && t.completed > t.target;
+        return '<tr><td>' + flFmt(t.completed) + '<br><span class="fl-pill ' + flPill(t.status) + '">' + flEsc(t.status) + '</span></td><td>' + flEsc(p.name) + '<br><span class="fl-type ' + p.type + '">' + flTypeLabel(p.type) + '</span></td>' +
+          '<td>' + flEsc(t.goal) + (t.story ? '<br><span style="font-size:12px;color:#1B6B37">&#9733; story / QI</span>' : '') + '</td>' +
+          '<td>' + (t.target ? flFmt(t.target) + '<br><span class="' + (late ? 'fl-lated' : 'fl-ontime') + '">' + (late ? flDays(t.target, t.completed) + ' days late' : 'On time') + '</span>' : '—') + '</td>' +
+          '<td>' + flEsc(t.outcome) + '</td><td><button type="button" class="fl-btn fl-small fl-ghost" data-e="' + t.pageId + '">Edit</button></td></tr>';
+      }).join('') + '</table>';
+  }
+
+  function flSetView(v) { FL.view = v; flEl('fl-v-open').classList.toggle('on', v === 'open'); flEl('fl-v-done').classList.toggle('on', v === 'done'); flRender(); }
+
+  // ---- Add / update drawer ----
+  function flOpenDrawer(task, whoId, forceStatus) {
+    FL.editing = task || null;
+    const dr = flEl('fl-drawer');
+    flEl('fl-d-error').style.display = 'none';
+    flEl('fl-d-title').textContent = task ? (forceStatus === 'Done' ? 'Mark done' : 'Update task') : 'Add a task';
+    flEl('fl-d-sub').textContent = task ? flPerson(task.who).name : '';
+    flEl('fl-d-add').style.display = task ? 'none' : 'block';
+    const people = FL.data.roster.filter(function (r) { return r.active || r.id === whoId; }).slice().sort(function (a, b) { return (FL_TYPE_ORDER[a.type] - FL_TYPE_ORDER[b.type]) || a.name.localeCompare(b.name); });
+    flEl('fl-d-who').innerHTML = people.map(function (r) { return '<option value="' + r.id + '"' + (r.id === whoId ? ' selected' : '') + '>' + flEsc(r.name) + ' (' + flTypeLabel(r.type) + ')</option>'; }).join('');
+    flEl('fl-d-area').innerHTML = '<option value="">—</option>' + FL.data.areas.map(function (a) { return '<option>' + flEsc(a) + '</option>'; }).join('');
+    const statuses = FL.data.statuses.slice();
+    if (task && statuses.indexOf(task.status) === -1) statuses.push(task.status);
+    flEl('fl-d-status').innerHTML = statuses.map(function (s) { return '<option>' + flEsc(s) + '</option>'; }).join('');
+    flEl('fl-d-goal').value = task ? task.goal : '';
+    flEl('fl-d-area').value = task ? (task.area || '') : '';
+    flEl('fl-d-status').value = forceStatus || (task ? task.status : 'Planned');
+    flEl('fl-d-note').value = '';
+    flEl('fl-d-note').placeholder = task && task.note ? 'Now: ' + task.note : 'Where it stands, in a line or two';
+    flEl('fl-d-target').value = task ? (task.target || '') : '';
+    flEl('fl-d-done').value = (task && task.completed) || FL.data.asOf;
+    flEl('fl-d-done').max = FL.data.asOf;
+    flEl('fl-d-outcome').value = task ? (task.outcome || '') : '';
+    flEl('fl-d-story').checked = !!(task && task.story);
+    flSyncStatus();
+    dr.classList.add('open'); dr.setAttribute('aria-hidden', 'false'); flEl('fl-scrim').classList.add('open');
+    setTimeout(function () { (task ? flEl('fl-d-note') : flEl('fl-d-goal')).focus(); }, 50);
+  }
+  function flCloseDrawer() { const dr = flEl('fl-drawer'); dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); flEl('fl-scrim').classList.remove('open'); }
+  function flSyncStatus() {
+    const s = flEl('fl-d-status').value, dr = flEl('fl-drawer');
+    dr.classList.toggle('isclosed', s === 'Done' || s === 'Dropped');
+    dr.classList.toggle('isdropped', s === 'Dropped');
+  }
+  async function flSave() {
+    const btn = flEl('fl-d-save'), err = flEl('fl-d-error');
+    err.style.display = 'none';
+    const status = flEl('fl-d-status').value;
+    const body = {
+      pageId: FL.editing ? FL.editing.pageId : undefined,
+      who: FL.editing ? FL.editing.who : flEl('fl-d-who').value,
+      goal: flEl('fl-d-goal').value.trim(),
+      area: flEl('fl-d-area').value,
+      status: status,
+      note: flEl('fl-d-note').value.trim(),
+      target: flEl('fl-d-target').value,
+      completed: status === 'Done' || status === 'Dropped' ? flEl('fl-d-done').value : '',
+      outcome: status === 'Done' ? flEl('fl-d-outcome').value.trim() : '',
+      story: status === 'Done' && flEl('fl-d-story').checked
+    };
+    if (!body.goal) { err.textContent = 'Write the task in plain words.'; err.style.display = 'block'; return; }
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      const res = await apiFetch('/save-focus-task', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const t = res.task;
+      const i = FL.data.tasks.findIndex(function (x) { return x.pageId === t.pageId; });
+      const keep = FL_OPEN.indexOf(t.status) !== -1 || (t.completed && flDays(t.completed, FL.data.asOf) <= FL.data.windowDays);
+      if (i === -1) { if (keep) FL.data.tasks.push(t); } else if (keep) FL.data.tasks[i] = t; else FL.data.tasks.splice(i, 1);
+      flCloseDrawer(); flRender();
+    } catch (e) { err.textContent = e.message; err.style.display = 'block'; }
+    finally { btn.disabled = false; btn.textContent = 'Save'; }
+  }
+
+  // ---- Print / PDF ----
+  function flRenderPrint() {
+    const box = flEl('fl-printbox');
+    const prev = { done: flEl('fl-p-done') ? flEl('fl-p-done').checked : true, hist: flEl('fl-p-hist') ? flEl('fl-p-hist').checked : false, page: flEl('fl-p-page') ? flEl('fl-p-page').checked : false };
+    const people = flRosterShown().slice().sort(function (a, b) { return (FL_TYPE_ORDER[a.type] - FL_TYPE_ORDER[b.type]) || a.name.localeCompare(b.name); });
+    let lastType = '';
+    const items = people.map(function (r) {
+      const n = FL.data.tasks.filter(function (t) { return t.who === r.id && FL_OPEN.indexOf(t.status) !== -1; }).length;
+      const head = r.type !== lastType ? '<div class="typehead">' + flTypeLabel(r.type) + 's' + '</div>' : '';
+      lastType = r.type;
+      return head + '<label class="fl-check"><input type="checkbox" data-pick="' + r.id + '"' + (FL.picked[r.id] ? ' checked' : '') + '> ' + flEsc(r.name) + ' <span style="color:#888;font-size:12px">' + n + ' open</span></label>';
+    }).join('');
+    const count = Object.keys(FL.picked).filter(function (k) { return FL.picked[k]; }).length;
+    box.innerHTML = '<h4>Print / PDF</h4><p class="help-text" style="margin:0">Choose who to include. Each gets a section with their open tasks' + (prev.done ? ' and what they finished in the last 60 days' : '') + '.</p>' +
+      '<div class="bar" style="margin-top:6px"><button type="button" class="fl-link" id="fl-p-all">Select all shown</button><button type="button" class="fl-link" id="fl-p-none">Clear</button></div>' +
+      '<div class="cols">' + (items || '<p class="help-text">No one matches the filters.</p>') + '</div>' +
+      '<div class="opts"><label class="fl-check"><input type="checkbox" id="fl-p-done"' + (prev.done ? ' checked' : '') + '> Completed in the last 60 days</label>' +
+      '<label class="fl-check"><input type="checkbox" id="fl-p-hist"' + (prev.hist ? ' checked' : '') + '> Recent history under each task</label>' +
+      '<label class="fl-check"><input type="checkbox" id="fl-p-page"' + (prev.page ? ' checked' : '') + '> Each on its own page</label></div>' +
+      '<div class="bar"><button type="button" class="fl-btn" id="fl-p-make"' + (count ? '' : ' disabled') + '>Make PDF (' + count + ')</button><button type="button" class="fl-btn fl-ghost" id="fl-p-cancel">Close</button><span class="error-text" id="fl-p-error" style="margin:0"></span></div>';
+    box.querySelectorAll('[data-pick]').forEach(function (c) { c.addEventListener('change', function () { FL.picked[c.getAttribute('data-pick')] = c.checked; flUpdatePickCount(); }); });
+    flEl('fl-p-all').addEventListener('click', function () { people.forEach(function (r) { FL.picked[r.id] = true; }); flRenderPrint(); });
+    flEl('fl-p-none').addEventListener('click', function () { FL.picked = {}; flRenderPrint(); });
+    flEl('fl-p-cancel').addEventListener('click', function () { FL.printing = false; box.style.display = 'none'; });
+    flEl('fl-p-make').addEventListener('click', flMakePdf);
+  }
+  function flUpdatePickCount() {
+    const count = Object.keys(FL.picked).filter(function (k) { return FL.picked[k]; }).length;
+    const b = flEl('fl-p-make'); b.textContent = 'Make PDF (' + count + ')'; b.disabled = !count;
+  }
+  async function flMakePdf() {
+    const btn = flEl('fl-p-make'), err = flEl('fl-p-error');
+    err.style.display = 'none';
+    const who = Object.keys(FL.picked).filter(function (k) { return FL.picked[k]; });
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Building the PDF…';
+    try {
+      const stored = getStoredSession();
+      const res = await fetch(FN_BASE + '/focus-list-pdf', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + (stored ? stored.sessionToken : ''), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ who: who, includeDone: flEl('fl-p-done').checked, includeHistory: flEl('fl-p-hist').checked, pagePerPerson: flEl('fl-p-page').checked })
+      });
+      if (!res.ok) { let msg = 'Couldn’t build the PDF.'; try { msg = (await res.json()).error || msg; } catch (e2) { /* not JSON */ } throw new Error(msg); }
+      const blob = await res.blob();
+      const m = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = m ? m[1] : 'ASRS Focus List.pdf';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    } catch (e) { err.textContent = e.message; err.style.display = 'inline'; }
+    finally { btn.disabled = false; btn.textContent = label; }
+  }
+
+  flEl('fl-v-open').addEventListener('click', function () { FL.tile = ''; flSetView('open'); });
+  flEl('fl-v-done').addEventListener('click', function () { flSetView('done'); });
+  flEl('fl-f-type').addEventListener('change', flRender);
+  flEl('fl-f-loc').addEventListener('change', flRender);
+  flEl('fl-add').addEventListener('click', function () { if (FL.data) flOpenDrawer(null); });
+  flEl('fl-print').addEventListener('click', function () {
+    if (!FL.data) return;
+    FL.printing = !FL.printing;
+    flEl('fl-printbox').style.display = FL.printing ? 'block' : 'none';
+    if (FL.printing) flRenderPrint();
+  });
+  flEl('fl-d-status').addEventListener('change', flSyncStatus);
+  flEl('fl-d-cancel').addEventListener('click', flCloseDrawer);
+  flEl('fl-scrim').addEventListener('click', flCloseDrawer);
+  flEl('fl-d-save').addEventListener('click', flSave);
 
   // --- Boot ---
   const stored = getStoredSession();
