@@ -739,6 +739,57 @@
   .lz-location.ok { background: #E6F2EA; }
   .lz-location.warn { background: #FDF0D5; }
   #screen-liaison-visit .item-section-title { margin-top: 20px; }
+  /* Liaison Focus List */
+  .lzf-sum { display: flex; gap: 6px; margin: 10px 0 12px; }
+  .lzf-sum div { flex: 1; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 7px 6px; text-align: center; }
+  .lzf-sum b { display: block; font-size: 20px; }
+  .lzf-sum span { font-size: 11.5px; color: #666; }
+  .lzf-sum .r b { color: var(--error); } .lzf-sum .a b { color: #9a7a12; } .lzf-sum .g b { color: #1B7A3D; }
+  .lzf-warn { background: #FFF4F2; border: 1px solid #F0C9C4; border-radius: 8px; padding: 8px 10px; font-size: 14px; margin-bottom: 10px; }
+  .lzf-warn b { color: var(--error); }
+  .lzf-warn button { width: auto; margin: 6px 6px 0 0; padding: 5px 10px; font-size: 13px; font-weight: 400; background: #fff; color: var(--ink); border: 1px solid var(--border); border-radius: 14px; }
+  .lzf-who { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #666; margin: 18px 0 6px; }
+  .lzf-who .n { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 600; }
+  .lzf-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 6px; border-radius: 9px; background: #eee; color: #555; }
+  .lzf-tag.Resident { background: #E3EDFB; color: #1d4f91; } .lzf-tag.Sponsor { background: #E2F2E7; color: #1B6B37; } .lzf-tag.DSP { background: #EFE6F8; color: #5b2f8a; } .lzf-tag.Facility { background: #FBEBDD; color: #8a4b13; }
+  .lzf-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .lzf-card.late { border-left: 4px solid var(--error); } .lzf-card.soon { border-left: 4px solid #C9A227; }
+  .lzf-t1 { display: flex; gap: 8px; align-items: flex-start; }
+  .lzf-goal { flex: 1; font-weight: 600; font-size: 15px; }
+  .lzf-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #ECECEC; color: #555; white-space: nowrap; }
+  .lzf-pill.ip { background: #E3EDFB; color: #1d4f91; } .lzf-pill.dn { background: #E2F2E7; color: #1B6B37; } .lzf-pill.dr { background: #F8E1E0; color: #8f1d17; }
+  .lzf-meta { font-size: 13px; color: #555; margin-top: 3px; }
+  .lzf-meta .late { color: var(--error); font-weight: 700; } .lzf-meta .soon { color: #9a7a12; font-weight: 700; }
+  .lzf-note { margin-top: 7px; font-size: 13.5px; background: #F7F5EF; border-radius: 6px; padding: 6px 8px; }
+  .lzf-note .w { color: #777; font-size: 12px; }
+  .lzf-acts { display: flex; gap: 6px; margin-top: 8px; }
+  .lzf-acts button { flex: 1; width: auto; margin: 0; padding: 9px 6px; font-size: 14px; }
+  .lzf-acts button.lzf-ghost { background: transparent; color: var(--forest); border: 1px solid var(--forest); }
+  .lzf-hist { display: none; margin: 8px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--border); font-size: 13px; list-style: none; }
+  .lzf-hist.open { display: block; }
+  .lzf-hist li { margin: 0 0 6px; } .lzf-hist .d { color: #777; font-size: 12px; }
+  .lzf-done { margin-top: 18px; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .lzf-done summary { font-weight: 600; cursor: pointer; }
+  .lzf-drow { border-top: 1px solid #EEE9DD; padding: 8px 0; font-size: 14px; display: flex; gap: 8px; align-items: flex-start; }
+  .lzf-drow > div { flex: 1; }
+  .lzf-drow .d { color: #666; font-size: 12.5px; }
+  .lzf-drow button { width: auto; margin: 0; padding: 6px 10px; font-size: 13px; background: transparent; color: var(--forest); border: 1px solid var(--forest); }
+  .lzf-ontime { color: #1B7A3D; font-weight: 600; } .lzf-lated { color: var(--error); font-weight: 600; }
+  .lzf-link { width: auto; margin: 4px 14px 0 0; padding: 0; background: none; color: var(--forest); font-size: 14px; text-decoration: underline; }
+  .lzf-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; z-index: 50; }
+  .lzf-scrim.open { display: block; }
+  .lzf-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; max-height: 90vh; overflow: auto; background: var(--cream); border-radius: 16px 16px 0 0; padding: 10px 18px 28px; z-index: 51; transform: translateY(100%); visibility: hidden; transition: transform .2s; }
+  .lzf-sheet.open { transform: none; visibility: visible; }
+  .lzf-grab { width: 40px; height: 4px; background: #C9C3B3; border-radius: 2px; margin: 0 auto 10px; }
+  .lzf-sheet h3 { margin: 0; font-size: 18px; }
+  .lzf-s-sub { font-size: 13px; color: #666; margin: 2px 0 0; }
+  .lzf-sheet select, .lzf-sheet textarea, .lzf-sheet input[type=date] { width: 100%; box-sizing: border-box; padding: 12px 14px; font: inherit; font-size: 16px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--ink); }
+  .lzf-sheet .lz-check input { width: auto; margin-top: 3px; }
+  .lzf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lzf-chips button { width: auto; margin: 0; padding: 8px 12px; font-size: 14px; font-weight: 600; background: #fff; color: var(--ink); border: 1px solid var(--border); border-radius: 16px; }
+  .lzf-chips button.on { background: var(--forest); color: var(--cream); border-color: var(--forest); }
+  .lzf-doneonly { display: none; } .lzf-sheet.isclosed .lzf-doneonly { display: block; }
+  .lzf-sheet.isdropped .lzf-outcome-wrap { display: none; }
 </style>
 </head>
 <body>
@@ -796,6 +847,11 @@
         <span class="mar-label-row"><span id="lz-call-dot" class="status-dot status-unknown"></span><span id="lz-call-title">Weekly Check-in Call</span></span>
         <span class="sub">About 5 minutes with the sponsor or house manager</span>
         <span class="sub" id="lz-call-status"></span>
+      </button>
+      <button type="button" class="action-button" id="lz-focus-start">
+        <span class="mar-label-row"><span id="lz-focus-dot" class="status-dot status-unknown"></span><span>Focus List</span></span>
+        <span class="sub">Tasks for this home and the people in it</span>
+        <span class="sub" id="lz-focus-status"></span>
       </button>
       <p class="item-section-title">Interviews &amp; questionnaires</p>
       <div id="lz-questionnaires" class="lz-qlist"></div>
@@ -1398,6 +1454,19 @@
     <div id="medical-by-type-list"></div>
   </section>
 
+  <!-- Liaison: Focus List for the selected home -->
+  <section id="screen-focus-list" class="screen">
+    <button type="button" class="secondary" id="lzf-back">&larr; Home</button>
+    <h2 id="lzf-title">Focus List</h2>
+    <p class="help-text" style="margin-top:-6px">Tasks for this home and its residents, sponsors and DSPs. The same list as the admin dashboard&rsquo;s Focus List.</p>
+    <p class="error-text" id="lzf-error"></p>
+    <div class="lzf-sum" id="lzf-sum"></div>
+    <div class="lzf-warn" id="lzf-warn" style="display:none"></div>
+    <div id="lzf-list"><p class="help-text">Loading&hellip;</p></div>
+    <button type="button" id="lzf-add">+ Add task</button>
+    <details class="lzf-done" id="lzf-done"><summary id="lzf-done-title">Completed &middot; last 60 days</summary><div id="lzf-done-list"></div></details>
+  </section>
+
   <!-- Liaison: on-site visit / check-in call -->
   <section id="screen-liaison-visit" class="screen">
     <button type="button" class="secondary" id="lz-v-back">&larr; Home</button>
@@ -1414,6 +1483,8 @@
 
     <div id="lz-v-questions"></div>
 
+    <div id="lz-v-focus"></div>
+
     <label for="lz-v-notes">Notes</label>
     <textarea id="lz-v-notes" rows="4"></textarea>
     <label for="lz-v-followups">Follow-ups</label>
@@ -1426,6 +1497,42 @@
   </section>
 
 </main>
+
+<!-- Liaison Focus List: add / update sheet -->
+<div class="lzf-scrim" id="lzf-scrim"></div>
+<div class="lzf-sheet" id="lzf-sheet" aria-hidden="true" role="dialog" aria-labelledby="lzf-s-title">
+  <div class="lzf-grab"></div>
+  <h3 id="lzf-s-title">Update task</h3>
+  <p class="lzf-s-sub" id="lzf-s-sub"></p>
+  <div id="lzf-s-addonly">
+    <label for="lzf-s-who">For</label>
+    <select id="lzf-s-who"></select>
+  </div>
+  <label for="lzf-s-goal">Task</label>
+  <input type="text" id="lzf-s-goal" maxlength="300" placeholder="e.g. Plan a winter house outing">
+  <label for="lzf-s-area">Focus area (optional)</label>
+  <select id="lzf-s-area"></select>
+  <label>Status</label>
+  <div class="lzf-chips" id="lzf-s-status" role="radiogroup" aria-label="Status"></div>
+  <label for="lzf-s-note">Status description</label>
+  <textarea id="lzf-s-note" rows="3" maxlength="1500" placeholder="Where it stands, in a line or two"></textarea>
+  <p class="help-text">Saved with today&rsquo;s date and your name. Earlier descriptions stay in the history.</p>
+  <label for="lzf-s-target">Target date</label>
+  <input type="date" id="lzf-s-target">
+  <div class="lzf-doneonly">
+    <label for="lzf-s-done">Completion date</label>
+    <input type="date" id="lzf-s-done">
+    <p class="help-text">Starts as today. Set the day it was actually finished.</p>
+    <div class="lzf-outcome-wrap">
+      <label for="lzf-s-outcome">Outcome (one line)</label>
+      <input type="text" id="lzf-s-outcome" maxlength="500" placeholder="What came of it">
+      <label class="lz-check"><input type="checkbox" id="lzf-s-story"> Use for story / QI report</label>
+    </div>
+  </div>
+  <p class="error-text" id="lzf-s-error"></p>
+  <button type="button" id="lzf-s-save">Save</button>
+  <button type="button" class="secondary" id="lzf-s-cancel">Cancel</button>
+</div>
 
 <script>
 (function () {
@@ -1459,7 +1566,8 @@
     weeklyFocus: document.getElementById('screen-weekly-focus'),
     compliance: document.getElementById('screen-compliance'),
     drive: document.getElementById('screen-drive'),
-    liaisonVisit: document.getElementById('screen-liaison-visit')
+    liaisonVisit: document.getElementById('screen-liaison-visit'),
+    focusList: document.getElementById('screen-focus-list')
   };
 
   function getStoredSession() {
@@ -5341,6 +5449,7 @@
       const data = await apiFetch('/liaison-home');
       lzHome = data;
       loadLiaisonFlags(session);
+      lzfLoad();
       document.getElementById('lz-visit-dot').className = lzStatusClass(data.visit.status);
       document.getElementById('lz-visit-title').textContent = data.visit.draftId ? 'Continue On-site Visit' : 'Start On-site Visit';
       document.getElementById('lz-visit-status').textContent = data.visit.text + (data.homeLocationSet ? '' : ' · Home location not set up yet');
@@ -5533,6 +5642,7 @@
   function openLiaisonVisitScreen(data) {
     lzVisit = data.visit;
     lzScreen = data;
+    lzfRenderVisit();
     const isCall = data.visit.type === 'Check-in Call';
     document.getElementById('lz-v-title').textContent = isCall ? 'Weekly Check-in Call' : 'On-site Visit';
     document.getElementById('lz-v-meta').textContent = data.visit.location + ' · ' + data.visit.template + ' · started ' + new Date(data.visit.startedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -5694,6 +5804,223 @@
       showScreen('home');
     } catch (e) { setError('lz-v-error', e.message); }
   });
+
+  // --- Liaison: Focus List for the selected home ---
+  // The same Notion list as the admin dashboard's Focus List tab
+  // (get-focus-list / save-focus-task), limited by the server to the home
+  // picked above: the home itself and its residents, sponsors and DSPs.
+  const LZF = { data: null, editing: null, status: 'Planned' };
+  const LZF_OPEN = ['Planned', 'In progress'];
+  const LZF_ORDER = { Resident: 0, Sponsor: 1, DSP: 2, Facility: 3 };
+  const LZF_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function lzfEl(id) { return document.getElementById(id); }
+  function lzfEsc(s) { return escapeHtml(s == null ? '' : String(s)); }
+  function lzfFmt(iso, year) {
+    if (!iso) return '';
+    const p = String(iso).slice(0, 10).split('-');
+    const showYear = year === true || (year !== false && LZF.data && p[0] !== LZF.data.asOf.slice(0, 4));
+    return LZF_MON[Number(p[1]) - 1] + ' ' + Number(p[2]) + (showYear ? ', ' + p[0] : '');
+  }
+  function lzfDays(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
+  function lzfType(t) { return t === 'Facility' ? 'Home' : t; }
+  function lzfPill(s) { return s === 'In progress' ? 'ip' : s === 'Done' ? 'dn' : s === 'Dropped' ? 'dr' : ''; }
+  function lzfPerson(id) { return (LZF.data && LZF.data.roster.find(function (r) { return r.id === id; })) || { name: '(not on roster)', type: '', location: '' }; }
+  // Within one home, "A.R. · Longstreet" reads as just "A.R.".
+  function lzfName(p) { return p.location && p.type !== 'Facility' ? p.name.replace(' · ' + p.location, '') : p.name; }
+  function lzfOpenTasks() { return LZF.data.tasks.filter(function (t) { return LZF_OPEN.indexOf(t.status) !== -1; }); }
+  function lzfUrgency(t) {
+    if (LZF_OPEN.indexOf(t.status) === -1 || !t.target) return '';
+    const d = lzfDays(LZF.data.asOf, t.target);
+    return d < 0 ? 'late' : d <= 7 ? 'soon' : '';
+  }
+  function lzfNoTask() { return LZF.data.roster.filter(function (r) { return r.active && !lzfOpenTasks().some(function (t) { return t.who === r.id; }); }); }
+  function lzfByTarget(a, b) { const x = a.target || '9999', y = b.target || '9999'; return x < y ? -1 : x > y ? 1 : 0; }
+
+  async function lzfLoad() {
+    const status = lzfEl('lz-focus-status');
+    LZF.data = null; // the home may have changed
+    status.textContent = 'Checking…';
+    lzfEl('lz-focus-dot').className = lzStatusClass('unknown');
+    try {
+      LZF.data = await apiFetch('/get-focus-list');
+      lzfRenderHomeButton();
+      if (screens.focusList.classList.contains('active')) lzfRender();
+      if (screens.liaisonVisit.classList.contains('active')) lzfRenderVisit();
+    } catch (e) {
+      LZF.data = null;
+      status.textContent = e.message;
+    }
+  }
+
+  function lzfRenderHomeButton() {
+    const open = lzfOpenTasks(), late = open.filter(function (t) { return lzfUrgency(t) === 'late'; }).length;
+    const soon = open.filter(function (t) { return lzfUrgency(t) === 'soon'; }).length, none = lzfNoTask().length;
+    lzfEl('lz-focus-dot').className = lzStatusClass(late ? 'red' : (soon || none) ? 'yellow' : open.length ? 'green' : 'unknown');
+    const bits = [];
+    if (late) bits.push(late + ' past target');
+    bits.push(open.length + ' open');
+    if (none) bits.push(none + ' with no open task');
+    lzfEl('lz-focus-status').textContent = LZF.data.roster.length ? bits.join(' · ') : 'No one at this home is on the Focus Roster yet.';
+  }
+
+  function lzfCard(t, compact) {
+    const u = lzfUrgency(t), d = t.target ? lzfDays(LZF.data.asOf, t.target) : null, p = lzfPerson(t.who);
+    const tgt = !t.target ? 'No target date' : u === 'late' ? '<span class="late">Target ' + lzfFmt(t.target) + ' · ' + (-d) + ' day' + (d === -1 ? '' : 's') + ' past</span>' :
+      u === 'soon' ? '<span class="soon">Target ' + lzfFmt(t.target) + ' · ' + (d === 0 ? 'today' : 'in ' + d + ' day' + (d === 1 ? '' : 's')) + '</span>' : 'Target ' + lzfFmt(t.target);
+    const lastBy = (t.history.find(function (h) { return h.note; }) || {}).by;
+    return '<div class="lzf-card ' + u + '"><div class="lzf-t1"><div class="lzf-goal">' + lzfEsc(t.goal) + '</div><span class="lzf-pill ' + lzfPill(t.status) + '">' + lzfEsc(t.status) + '</span></div>' +
+      '<div class="lzf-meta">' + (compact ? lzfEsc(lzfName(p)) + ' · ' : '') + tgt + (!compact && t.area ? ' · ' + lzfEsc(t.area) : '') + (!compact && t.id ? ' · #' + t.id : '') + '</div>' +
+      (compact ? '' : t.note ? '<div class="lzf-note">' + lzfEsc(t.note) + '<div class="w">' + lzfFmt(t.noteDate) + (lastBy ? ' · ' + lzfEsc(lastBy) : '') + '</div></div>' : '<div class="lzf-note" style="color:#888">No status description yet.</div>') +
+      '<div class="lzf-acts"><button type="button" data-lzf-e="' + t.pageId + '">Update</button><button type="button" class="lzf-ghost" data-lzf-d="' + t.pageId + '">&#10003; Done</button>' +
+      (compact ? '' : '<button type="button" class="lzf-ghost" data-lzf-h="' + t.pageId + '">History</button>') + '</div>' +
+      (compact ? '' : '<ul class="lzf-hist" id="lzfh-' + t.pageId + '">' + (t.history.length ? t.history.map(function (h) { return '<li><span class="d">' + lzfFmt(h.date, true) + (h.by ? ' · ' + lzfEsc(h.by) : '') + '</span><br><b>' + lzfEsc(h.what) + '</b>' + (h.note ? ' — ' + lzfEsc(h.note) : '') + '</li>'; }).join('') : '<li>No history yet.</li>') + '</ul>') +
+      '</div>';
+  }
+  function lzfWire(root) {
+    root.querySelectorAll('[data-lzf-e]').forEach(function (b) { b.addEventListener('click', function () { lzfOpenSheet(lzfTask(b.getAttribute('data-lzf-e'))); }); });
+    root.querySelectorAll('[data-lzf-d]').forEach(function (b) { b.addEventListener('click', function () { lzfOpenSheet(lzfTask(b.getAttribute('data-lzf-d')), null, 'Done'); }); });
+    root.querySelectorAll('[data-lzf-h]').forEach(function (b) { b.addEventListener('click', function () { lzfEl('lzfh-' + b.getAttribute('data-lzf-h')).classList.toggle('open'); }); });
+    root.querySelectorAll('[data-lzf-add]').forEach(function (b) { b.addEventListener('click', function () { lzfOpenSheet(null, b.getAttribute('data-lzf-add') || null); }); });
+  }
+  function lzfTask(pageId) { return LZF.data.tasks.find(function (t) { return t.pageId === pageId; }); }
+
+  function lzfRender() {
+    const stored = getStoredSession();
+    lzfEl('lzf-title').textContent = 'Focus List · ' + ((stored && stored.session.location) || '');
+    if (!LZF.data) { lzfEl('lzf-list').innerHTML = '<p class="help-text">Loading&hellip;</p>'; return; }
+    const open = lzfOpenTasks().slice().sort(lzfByTarget);
+    const late = open.filter(function (t) { return lzfUrgency(t) === 'late'; }).length, soon = open.filter(function (t) { return lzfUrgency(t) === 'soon'; }).length;
+    const closed = LZF.data.tasks.filter(function (t) { return LZF_OPEN.indexOf(t.status) === -1; }).sort(function (a, b) { return a.completed < b.completed ? 1 : -1; });
+    lzfEl('lzf-sum').innerHTML = '<div><b>' + open.length + '</b><span>Open</span></div><div class="r"><b>' + late + '</b><span>Past target</span></div>' +
+      '<div class="a"><b>' + soon + '</b><span>Due in 7 days</span></div><div class="g"><b>' + closed.filter(function (t) { return t.status === 'Done'; }).length + '</b><span>Done · 60 days</span></div>';
+    const none = lzfNoTask(), warn = lzfEl('lzf-warn');
+    if (none.length) {
+      warn.style.display = 'block';
+      warn.innerHTML = '<b>' + none.length + ' with no open task.</b> Tap to add one.<br>' + none.map(function (r) { return '<button type="button" data-lzf-add="' + r.id + '">+ ' + lzfEsc(lzfName(r)) + ' <span class="lzf-tag ' + r.type + '">' + lzfType(r.type) + '</span></button>'; }).join('');
+      lzfWire(warn);
+    } else warn.style.display = 'none';
+
+    const whos = Array.from(new Set(open.map(function (t) { return t.who; }))).sort(function (a, b) {
+      const pa = lzfPerson(a), pb = lzfPerson(b); return ((LZF_ORDER[pa.type] || 0) - (LZF_ORDER[pb.type] || 0)) || pa.name.localeCompare(pb.name);
+    });
+    const list = lzfEl('lzf-list');
+    list.innerHTML = !LZF.data.roster.length ? '<p class="help-text">No one at this home is on the Focus Roster yet. An admin adds people in Notion (Focus Roster).</p>' :
+      !whos.length ? '<p class="help-text">Nothing open at this home.</p>' :
+      whos.map(function (w) {
+        const p = lzfPerson(w), mine = open.filter(function (t) { return t.who === w; });
+        return '<div class="lzf-who">' + lzfEsc(lzfName(p)) + ' <span class="lzf-tag ' + p.type + '">' + lzfType(p.type) + '</span><span class="n">' + mine.length + ' open</span></div>' + mine.map(function (t) { return lzfCard(t, false); }).join('');
+      }).join('');
+    lzfWire(list);
+    lzfEl('lzf-add').style.display = LZF.data.roster.length ? '' : 'none';
+
+    lzfEl('lzf-done-title').textContent = 'Completed · last 60 days (' + closed.length + ')';
+    const dl = lzfEl('lzf-done-list');
+    dl.innerHTML = closed.length ? closed.map(function (t) {
+      const p = lzfPerson(t.who), lateBy = t.target && t.completed > t.target ? lzfDays(t.target, t.completed) : 0;
+      return '<div class="lzf-drow"><div><b>' + lzfEsc(t.goal) + '</b> · ' + lzfEsc(lzfName(p)) +
+        '<div class="d">' + lzfEsc(t.status) + ' ' + lzfFmt(t.completed) + (t.target ? ' · <span class="' + (lateBy ? 'lzf-lated">' + lateBy + ' days late' : 'lzf-ontime">On time') + '</span>' : '') +
+        (t.outcome ? ' · ' + lzfEsc(t.outcome) : '') + (t.story ? ' · &#9733; story / QI' : '') + '</div></div><button type="button" data-lzf-e="' + t.pageId + '">Edit</button></div>';
+    }).join('') : '<p class="help-text">Nothing completed in the last 60 days.</p>';
+    lzfWire(dl);
+  }
+
+  // Inside an on-site visit or check-in call: this home's open tasks.
+  function lzfRenderVisit() {
+    const el = lzfEl('lz-v-focus');
+    if (!LZF.data || !LZF.data.roster.length) { el.innerHTML = ''; return; }
+    const open = lzfOpenTasks().slice().sort(lzfByTarget);
+    el.innerHTML = '<p class="item-section-title">Focus tasks at this home</p>' +
+      (open.length ? open.map(function (t) { return lzfCard(t, true); }).join('') : '<p class="help-text">Nothing open at this home.</p>') +
+      '<button type="button" class="lzf-link" data-lzf-add="">+ Add a task</button>' +
+      '<button type="button" class="lzf-link" id="lzf-v-all">See the whole list</button>';
+    lzfWire(el);
+    lzfEl('lzf-v-all').addEventListener('click', function () { LZF.from = 'visit'; lzfRender(); showScreen('focusList'); window.scrollTo(0, 0); });
+  }
+
+  // ---- Add / update sheet ----
+  function lzfSetStatus(s) {
+    LZF.status = s;
+    lzfEl('lzf-s-status').querySelectorAll('button').forEach(function (b) { const on = b.getAttribute('data-s') === s; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    const sh = lzfEl('lzf-sheet');
+    sh.classList.toggle('isclosed', s === 'Done' || s === 'Dropped');
+    sh.classList.toggle('isdropped', s === 'Dropped');
+  }
+  function lzfOpenSheet(task, whoId, forceStatus) {
+    if (!LZF.data) return;
+    LZF.editing = task || null;
+    setError('lzf-s-error', '');
+    lzfEl('lzf-s-title').textContent = task ? (forceStatus === 'Done' ? 'Mark done' : 'Update task') : 'Add a task';
+    const p = task ? lzfPerson(task.who) : null;
+    lzfEl('lzf-s-sub').textContent = task ? lzfName(p) + ' · ' + lzfType(p.type) + (task.id ? ' · #' + task.id : '') : '';
+    lzfEl('lzf-s-addonly').style.display = task ? 'none' : '';
+    const people = LZF.data.roster.filter(function (r) { return r.active; }).slice().sort(function (a, b) { return ((LZF_ORDER[a.type] || 0) - (LZF_ORDER[b.type] || 0)) || a.name.localeCompare(b.name); });
+    lzfEl('lzf-s-who').innerHTML = people.map(function (r) { return '<option value="' + r.id + '"' + (r.id === whoId ? ' selected' : '') + '>' + lzfEsc(lzfName(r)) + ' (' + lzfType(r.type) + ')</option>'; }).join('');
+    lzfEl('lzf-s-area').innerHTML = '<option value="">—</option>' + LZF.data.areas.map(function (a) { return '<option>' + lzfEsc(a) + '</option>'; }).join('');
+    const statuses = LZF.data.statuses.slice();
+    if (task && statuses.indexOf(task.status) === -1) statuses.push(task.status);
+    lzfEl('lzf-s-status').innerHTML = statuses.map(function (s) { return '<button type="button" role="radio" data-s="' + lzfEsc(s) + '">' + lzfEsc(s) + '</button>'; }).join('');
+    lzfEl('lzf-s-status').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { lzfSetStatus(b.getAttribute('data-s')); }); });
+    lzfEl('lzf-s-goal').value = task ? task.goal : '';
+    lzfEl('lzf-s-area').value = task ? (task.area || '') : '';
+    lzfEl('lzf-s-note').value = '';
+    lzfEl('lzf-s-note').placeholder = task && task.note ? 'Now: ' + task.note : 'Where it stands, in a line or two';
+    lzfEl('lzf-s-target').value = task ? (task.target || '') : '';
+    lzfEl('lzf-s-done').value = (task && task.completed) || LZF.data.asOf;
+    lzfEl('lzf-s-done').max = LZF.data.asOf;
+    lzfEl('lzf-s-outcome').value = task ? (task.outcome || '') : '';
+    lzfEl('lzf-s-story').checked = !!(task && task.story);
+    lzfSetStatus(forceStatus || (task ? task.status : 'Planned'));
+    const sh = lzfEl('lzf-sheet');
+    sh.classList.add('open'); sh.setAttribute('aria-hidden', 'false'); lzfEl('lzf-scrim').classList.add('open');
+    sh.scrollTop = 0;
+  }
+  function lzfCloseSheet() { const sh = lzfEl('lzf-sheet'); sh.classList.remove('open'); sh.setAttribute('aria-hidden', 'true'); lzfEl('lzf-scrim').classList.remove('open'); }
+  async function lzfSave() {
+    const btn = lzfEl('lzf-s-save');
+    setError('lzf-s-error', '');
+    const status = LZF.status, closing = status === 'Done' || status === 'Dropped';
+    const body = {
+      pageId: LZF.editing ? LZF.editing.pageId : undefined,
+      who: LZF.editing ? LZF.editing.who : lzfEl('lzf-s-who').value,
+      goal: lzfEl('lzf-s-goal').value.trim(),
+      area: lzfEl('lzf-s-area').value,
+      status: status,
+      note: lzfEl('lzf-s-note').value.trim(),
+      target: lzfEl('lzf-s-target').value,
+      completed: closing ? lzfEl('lzf-s-done').value : '',
+      outcome: status === 'Done' ? lzfEl('lzf-s-outcome').value.trim() : '',
+      story: status === 'Done' && lzfEl('lzf-s-story').checked
+    };
+    if (!body.goal) { setError('lzf-s-error', 'Write the task in plain words.'); return; }
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      const res = await apiFetch('/save-focus-task', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const t = res.task, i = LZF.data.tasks.findIndex(function (x) { return x.pageId === t.pageId; });
+      const keep = LZF_OPEN.indexOf(t.status) !== -1 || (t.completed && lzfDays(t.completed, LZF.data.asOf) <= LZF.data.windowDays);
+      if (i === -1) { if (keep) LZF.data.tasks.push(t); } else if (keep) LZF.data.tasks[i] = t; else LZF.data.tasks.splice(i, 1);
+      lzfCloseSheet();
+      lzfRenderHomeButton();
+      if (screens.focusList.classList.contains('active')) lzfRender();
+      if (screens.liaisonVisit.classList.contains('active')) lzfRenderVisit();
+    } catch (e) { setError('lzf-s-error', e.message); }
+    finally { btn.disabled = false; btn.textContent = 'Save'; }
+  }
+
+  lzfEl('lz-focus-start').addEventListener('click', function () {
+    LZF.from = 'home';
+    lzfRender(); showScreen('focusList'); window.scrollTo(0, 0);
+    if (!LZF.data) lzfLoad();
+  });
+  lzfEl('lzf-back').addEventListener('click', function () {
+    if (LZF.from === 'visit') { lzfRenderVisit(); showScreen('liaisonVisit'); return; }
+    const stored = getStoredSession();
+    if (stored) renderHome(stored.session);
+    showScreen('home');
+  });
+  lzfEl('lzf-add').addEventListener('click', function () { lzfOpenSheet(null); });
+  lzfEl('lzf-s-save').addEventListener('click', lzfSave);
+  lzfEl('lzf-s-cancel').addEventListener('click', lzfCloseSheet);
+  lzfEl('lzf-scrim').addEventListener('click', lzfCloseSheet);
 
   document.getElementById('lz-v-back').addEventListener('click', function () {
     const stored = getStoredSession();

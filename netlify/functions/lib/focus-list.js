@@ -79,9 +79,15 @@ async function roster() {
   });
 }
 
-// A roster row is visible to an admin granted its home. Rows with no home
-// set (agency-wide) are visible to every dashboard admin.
-function allowed(row, granted) { return !row.location || (granted || []).indexOf(row.location) !== -1; }
+// Who can see a roster row. A scope is { granted: [homes], agency: bool }:
+// a dashboard admin gets their Granted Locations plus agency-wide rows (no
+// home set); a liaison gets only the home picked in the Liaison app. A plain
+// array of homes means a dashboard scope.
+function scopeOf(x) { return Array.isArray(x) ? { granted: x, agency: true } : { granted: (x && x.granted) || [], agency: !!(x && x.agency) }; }
+function allowed(row, scope) {
+  const s = scopeOf(scope);
+  return row.location ? s.granted.indexOf(row.location) !== -1 : s.agency;
+}
 
 // ---- Tasks ----
 function taskFromPage(page) {
@@ -122,9 +128,9 @@ async function tasks(today) {
 }
 
 // Everything the tab shows, limited to the admin's homes.
-async function load(granted, today) {
+async function load(scope, today) {
   const [people, all] = await Promise.all([roster(), tasks(today)]);
-  const visible = people.filter(function (r) { return allowed(r, granted); });
+  const visible = people.filter(function (r) { return allowed(r, scope); });
   const ids = visible.map(function (r) { return r.id; });
   return {
     asOf: today,
@@ -138,8 +144,9 @@ async function load(granted, today) {
 
 // ---- Save: add a task, or update one ----
 // input: { pageId?, who, goal, area, status, note, target, completed, outcome, story }
-async function save(input, session, today) {
+async function save(input, session, today, scope) {
   input = input || {};
+  scope = scope || session.grantedLocations;
   const by = session.name || session.email || 'Dashboard';
   const people = await roster();
   const status = input.status || 'Planned';
@@ -153,7 +160,7 @@ async function save(input, session, today) {
 
   if (!input.pageId) {
     const who = people.find(function (r) { return r.id === bare(input.who); });
-    if (!who || !allowed(who, session.grantedLocations)) throw httpError(403, 'Choose someone from your Focus Roster.');
+    if (!who || !allowed(who, scope)) throw httpError(403, 'Choose someone from your Focus Roster.');
     const goal = String(input.goal || '').trim().slice(0, 300);
     if (!goal) throw httpError(400, 'Write the task in plain words.');
     const hist = [historyLine(today, by, 'Added' + (status !== 'Planned' ? ' as ' + status : ''), note)];
@@ -178,7 +185,7 @@ async function save(input, session, today) {
   const page = await getPage(input.pageId);
   const cur = taskFromPage(page);
   const owner = people.find(function (r) { return r.id === cur.who; });
-  if (!owner || !allowed(owner, session.grantedLocations)) throw httpError(403, 'That task isn\u2019t for someone at your homes.');
+  if (!owner || !allowed(owner, scope)) throw httpError(403, 'That task isn\u2019t for someone at your homes.');
 
   const changes = [];
   const props = {};
@@ -238,4 +245,5 @@ async function pdfData(whoIds, options, session, today) {
   };
 }
 
-module.exports = { load, save, pdfData, roster, tasks, parseHistory, historyLine, allowed, taskFromPage, STATUSES, AREAS, TYPES, OPEN, CLOSED, DONE_WINDOW_DAYS };
+module.exports = {
+  scopeOf, load, save, pdfData, roster, tasks, parseHistory, historyLine, allowed, taskFromPage, STATUSES, AREAS, TYPES, OPEN, CLOSED, DONE_WINDOW_DAYS };

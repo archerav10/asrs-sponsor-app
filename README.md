@@ -2761,8 +2761,17 @@ home should always have an open task (the tab lists anyone without one).
   "update / new date" column per task and note lines per section.
 - **Who sees what:** an admin sees roster rows for their Granted Locations
   (rows with no home set are agency-wide and shown to every admin).
-- **Functions:** `get-focus-list` (GET), `save-focus-task` (POST),
-  `focus-list-pdf` (POST); logic in `lib/focus-list.js`, PDF in
+- **Liaison app:** a **Focus List** button on Liaison Home (red dot if a task
+  is past target, yellow if one is due within 7 days or someone has no open
+  task) opens the list for the home picked above: the home and its
+  residents, sponsors and DSPs, with the same add / update / mark-done sheet
+  and the last 60 days of completed tasks. The on-site visit and check-in
+  call screens list the home's open tasks so they can be updated during the
+  visit. A liaison sees only that home (no agency-wide rows) and can't make
+  the PDF. Changes are the same Notion rows, so they show on the dashboard
+  too, with the liaison's name in the history.
+- **Functions:** `get-focus-list` (GET) and `save-focus-task` (POST) take a
+  dashboard or Liaison app session; `focus-list-pdf` (POST) is dashboard only; logic in `lib/focus-list.js`, PDF in
   `lib/focus-list-pdf.js`.
 - **Notion:** Focus Roster (`FOCUS_ROSTER_DS_ID`) and Monthly Focus Goals
   (`FOCUS_GOALS_DS_ID`), both under Longstreet Dashboard > Monthly Focus. The
