@@ -2740,6 +2740,39 @@ locations, so a source that can't be read only blanks its own card. Nothing is w
 The Concerns Tracker and Referrals databases must be shared with the app's Notion integration (••• > Connections);
 until they are, those two cards say so.
 
+### Focus List (admin dashboard)
+
+One standing list of focus tasks for every resident, sponsor, DSP and home on
+the **Focus Roster**. It isn't tied to a month: a task stays open (Planned or
+In progress) until it's marked Done or Dropped, and every active person or
+home should always have an open task (the tab lists anyone without one).
+
+- **Tab:** tiles (open, past target, due in 7 days, done in the last 60 days,
+  no open task), filters by type and home, open tasks grouped by person or
+  home (soonest target first), and **Completed · last 60 days**.
+- **Add / Update** (side panel): task, focus area, status, a new **status
+  description**, target date and, for Done or Dropped, the **completion
+  date** (defaults to today, can't be in the future; editable later from the
+  completed list). Each change is added to the task's history with the date
+  and the admin's name, including old -> new target and completion dates.
+- **Print / PDF:** tick people and homes, choose whether to include what was
+  completed in the last 60 days, recent history, and a page per person.
+  `focus-list-pdf` returns a portrait letter PDF with a checkbox and an
+  "update / new date" column per task and note lines per section.
+- **Who sees what:** an admin sees roster rows for their Granted Locations
+  (rows with no home set are agency-wide and shown to every admin).
+- **Functions:** `get-focus-list` (GET), `save-focus-task` (POST),
+  `focus-list-pdf` (POST); logic in `lib/focus-list.js`, PDF in
+  `lib/focus-list-pdf.js`.
+- **Notion:** Focus Roster (`FOCUS_ROSTER_DS_ID`) and Monthly Focus Goals
+  (`FOCUS_GOALS_DS_ID`), both under Longstreet Dashboard > Monthly Focus. The
+  app writes Goal, Who, Status, Focus area, Target date, Completed date,
+  Outcome, Use for story / QI, and three fields added for this tab:
+  **Status description**, **Status updated** and **Status history** (one line
+  per change, newest first). The older Month and Carried from / to fields are
+  left alone. Both databases must be shared with the app's Notion connection
+  (••• > Connections). Residents are initials · home only.
+
 ### Monthly Location Compliance Report: capture additions (round 1)
 
 The ASRS-520-03 Monthly Location Compliance Report will be generated as a
