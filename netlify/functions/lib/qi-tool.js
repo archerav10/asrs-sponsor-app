@@ -10,8 +10,9 @@ const rt = require('./risk-tool');
 // these are kept; the report reads stored cell values only (never a
 // formula's result), so it doesn't matter whether the file was last saved
 // by Excel or Google Sheets.
-//   QI Plan            version in effect, goals, version history
-//   QI Objectives      measurable objectives (Active, Draft, Retire at next version)
+//   QI Plan            when the Plan was last reviewed (and by whom), goals
+//   QI Objectives      measurable objectives: Active, or Closed with an
+//                      Outcome (Met, Not met, Closed, Dropped) and Completed date
 //   QI Results         one row per objective per month
 //   Improvement Items  the issues and opportunities log (ASRS-620-09)
 //   CAP Tracker        CAP citations, monthly C / N grid, close-out
@@ -31,6 +32,12 @@ function date(r, i) { return i >= 0 ? excelDate(r[i]) : ''; }
 function num(v) { return v === '' || v == null || isNaN(Number(v)) ? '' : Number(v); }
 function inMonth(iso, m) { return !!iso && String(iso).slice(0, 7) === m; }
 function us(iso) { return iso ? qi.usDate(iso) : ''; }
+function addMonths(iso, n) {
+  const d = new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1 + n, 1));
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  return d.toISOString().slice(0, 8) + String(Math.min(+iso.slice(8, 10), last)).padStart(2, '0');
+}
+function daysBetween(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
 
 // "Dec 2026", "December 2026", "2026-12", "12/2026", or a date (Excel and
 // Sheets turn a typed "Dec 2026" into the date 12/1/2026) -> "2026-12".
@@ -74,34 +81,27 @@ function missingTabs(wb) { return QI_SHEETS.filter(function (s) { return !wb.she
 
 function planSheet(wb) {
   const rows = wb.sheet('QI Plan') || [];
-  const val = function (label) { const r = rows.find(function (x) { return key(x[0]) === label; }); return r ? r[1] : ''; };
-  const plan = { version: norm(val('version in effect')), effective: excelDate(val('effective date')), approvedBy: norm(val('approved by')), riskManager: norm(val('risk manager')) };
+  const val = function () { const labels = Array.prototype.slice.call(arguments); const r = rows.find(function (x) { return labels.indexOf(key(x[0])) !== -1; }); return r ? r[1] : ''; };
+  // Workbooks set up before January 2027 have "Effective date" / "Approved
+  // by" (the Plan version) where newer ones have "Plan last reviewed".
+  const plan = {
+    lastReviewed: excelDate(val('plan last reviewed', 'last reviewed', 'effective date')),
+    reviewedBy: norm(val('reviewed by', 'approved by')),
+    riskManager: norm(val('risk manager'))
+  };
+  plan.nextReview = plan.lastReviewed ? addMonths(plan.lastReviewed, 12) : '';
   const gh = rows.findIndex(function (r) { return /^goal #$/i.test(norm(r[0])); });
   const goals = [];
   if (gh >= 0) {
-    const c = { n: 0, name: col(rows[gh], /^goal$/i), tag: col(rows[gh], /^tag/i), ver: col(rows[gh], /^plan version/i), notes: col(rows[gh], /^notes/i) };
+    const c = { name: col(rows[gh], /^goal$/i), tag: col(rows[gh], /^tag/i), notes: col(rows[gh], /^notes/i) };
     for (let i = gh + 1; i < rows.length; i++) {
       const r = rows[i];
       if (/^version/i.test(norm(r[0]))) break;
       if (!norm(r[0]) && !txt(r, c.name)) continue;
-      goals.push({ number: Number(r[0]) || norm(r[0]), name: txt(r, c.name), tag: txt(r, c.tag), planVersion: norm(String(cell(r, c.ver))), notes: txt(r, c.notes) });
+      goals.push({ number: Number(r[0]) || norm(r[0]), name: txt(r, c.name), tag: txt(r, c.tag), notes: txt(r, c.notes) });
     }
   }
-  const vh = rows.findIndex(function (r) { return /^version$/i.test(norm(r[0])) && /^effective/i.test(norm(r[1])); });
-  const versions = [];
-  if (vh >= 0) {
-    const c = { eff: col(rows[vh], /^effective/i), sup: col(rows[vh], /^superseded/i), by: col(rows[vh], /^approved/i), ch: col(rows[vh], /changed/i) };
-    rows.slice(vh + 1).forEach(function (r) {
-      if (!norm(r[0])) return;
-      versions.push({ version: norm(String(r[0])), effective: date(r, c.eff), supersededOn: date(r, c.sup), approvedBy: txt(r, c.by), changes: txt(r, c.ch) });
-    });
-  }
-  versions.sort(function (a, b) { return a.effective < b.effective ? 1 : -1; });
-  if (!plan.version) {
-    const cur = versions.find(function (v) { return !v.supersededOn; });
-    if (cur) { plan.version = cur.version; plan.effective = plan.effective || cur.effective; }
-  }
-  return { plan: plan, goals: goals, versions: versions };
+  return { plan: plan, goals: goals };
 }
 
 function objectivesSheet(wb) {
@@ -111,7 +111,7 @@ function objectivesSheet(wb) {
     code: col(h, /^code/i), goal: col(h, /^goal/i), service: col(h, /^service/i), objective: col(h, /^objective/i), measure: col(h, /^measure/i),
     baseline: col(h, /^baseline$/i), baselineValue: col(h, /^baseline %/i), target: col(h, /^target$/i), targetValue: col(h, /^target %/i),
     targetDate: col(h, /^target date/i), trend: col(h, /^how it is measured/i), source: col(h, /^data source/i), owner: col(h, /^owner/i),
-    review: col(h, /^review/i), status: col(h, /^status/i), version: col(h, /^plan version/i), changed: col(h, /^changed on/i), note: col(h, /^change note/i)
+    review: col(h, /^review/i), status: col(h, /^status/i), outcome: col(h, /^outcome$/i), completed: col(h, /^completed/i), note: col(h, /^outcome note/i)
   };
   return rows.slice(1).filter(function (r) { return txt(r, c.code) && txt(r, c.objective); }).map(function (r, i) {
     return {
@@ -119,7 +119,7 @@ function objectivesSheet(wb) {
       objective: txt(r, c.objective), measureType: txt(r, c.measure) || 'Count of total', baseline: txt(r, c.baseline), baselineValue: num(cell(r, c.baselineValue)),
       target: txt(r, c.target), targetValue: num(cell(r, c.targetValue)), targetDate: date(r, c.targetDate), trend: txt(r, c.trend) || 'Reach by date',
       dataSource: txt(r, c.source), owner: txt(r, c.owner), review: txt(r, c.review), status: txt(r, c.status) || 'Active',
-      planVersion: norm(String(cell(r, c.version))), updatedDate: date(r, c.changed), draftNote: txt(r, c.note)
+      outcome: txt(r, c.outcome), completedDate: date(r, c.completed), outcomeNote: txt(r, c.note)
     };
   });
 }
@@ -141,26 +141,65 @@ function resultsSheet(wb) {
   }).filter(function (x) { return x.month && x.code && (x.status || x.valueText || x.total !== '' || x.count !== ''); });
 }
 
-// The same shape as qi.objectivesView(month): plan, versions, goals,
-// objectives (each with result, lastResult, quartersNotMet) and drafts.
+// An objective is closed when its Status is Closed (older workbooks:
+// Retired) or it has an Outcome; everything else that isn't a leftover
+// Draft is active and reported in Section 2.
+function isClosed(o) { return /^(closed|retired)$/i.test(o.status) || !!o.outcome; }
+function isActive(o) { return !isClosed(o) && !/^draft$/i.test(o.status); }
+
+// Plan (last reviewed), goals, and the active objectives, each with this
+// month's result, last month's, and quarters Not met.
 function objectivesView(wb, month) {
   const p = planSheet(wb);
   const all = objectivesSheet(wb);
   const results = resultsSheet(wb);
-  const notes = [];
   const last = qi.shiftMonth(month, -1);
-  const active = all.filter(function (o) { return o.status === 'Active' || o.status === 'Retire at next version'; });
-  active.forEach(function (o) { if (o.planVersion && p.plan.version && o.planVersion !== p.plan.version) notes.push(o.code + (o.service ? ' ' + o.service : '') + ' lists Plan version ' + o.planVersion); });
-  const objectives = active.sort(function (a, b) { return (a.goalNumber || 0) - (b.goalNumber || 0) || a.order - b.order; }).map(function (o) {
+  const objectives = all.filter(isActive).sort(function (a, b) { return (a.goalNumber || 0) - (b.goalNumber || 0) || a.order - b.order; }).map(function (o) {
     const mine = results.filter(function (r) { return key(r.code) === key(o.code) && key(r.service) === key(o.service); });
     const now = mine.filter(function (r) { return r.month === month; }).pop() || null;
     const before = mine.filter(function (r) { return r.month < month; }).sort(function (a, b) { return a.month < b.month ? 1 : -1; })[0] || null;
     return Object.assign(o, { result: now, lastResult: before && before.month === last ? before : null, previousResult: before, quartersNotMet: qi.quartersNotMet(mine, month) });
   });
-  const inPlan = p.goals.filter(function (g) { return !g.planVersion || g.planVersion === p.plan.version; });
+  return { plan: p.plan, goals: p.goals.slice().sort(function (a, b) { return a.number - b.number; }), objectives: objectives, all: all, notes: [] };
+}
+
+// Section 8: objectives closed, and CAPs closed out, in the 2 years up to
+// the end of the report month, newest first.
+const OUTCOME_YEARS = 2;
+function outcomesSection(wb, month) {
+  const end = qi.monthEnd(month);
+  const since = addMonths(month + '-01', -12 * OUTCOME_YEARS);
+  const p = planSheet(wb);
+  const goalName = function (n) { const g = p.goals.find(function (x) { return x.number === n; }); return g ? g.name : ''; };
+  const closed = objectivesSheet(wb).filter(isClosed);
+  const noDate = closed.filter(function (o) { return !o.completedDate; });
+  const objectives = closed.filter(function (o) { return o.completedDate && o.completedDate >= since && o.completedDate <= end; }).map(function (o) {
+    const late = o.targetDate && o.completedDate > o.targetDate ? daysBetween(o.targetDate, o.completedDate) : 0;
+    return {
+      code: o.code, service: o.service, goalNumber: o.goalNumber, goal: goalName(o.goalNumber), objective: o.objective, target: o.target,
+      targetDate: o.targetDate, completedDate: o.completedDate, outcome: o.outcome || 'Closed', note: o.outcomeNote, daysLate: late
+    };
+  }).sort(function (a, b) { return a.completedDate < b.completedDate ? 1 : a.completedDate > b.completedDate ? -1 : 0; });
+  const counts = {};
+  objectives.forEach(function (o) { counts[o.outcome] = (counts[o.outcome] || 0) + 1; });
+  const byCap = {};
+  capRows(wb).forEach(function (i) { const k = i.licenseNumber + '|' + i.inspectionDate; (byCap[k] = byCap[k] || []).push(i); });
+  const caps = Object.keys(byCap).map(function (k) {
+    const items = byCap[k], f = items[0];
+    if (items.some(function (i) { return i.status !== 'Closed'; })) return null;
+    const closedDate = items.map(function (i) { return i.closedDate; }).filter(Boolean).sort().pop() || '';
+    const planned = items.map(function (i) { return i.plannedDate; }).filter(Boolean).sort().pop() || '';
+    return {
+      title: f.location + ' - Inspection ' + us(f.inspectionDate) + ' (' + f.licenseNumber + ')', location: f.location, citations: items.length,
+      repeat: items.filter(function (i) { return i.repeat; }).length, plannedDate: planned, closedDate: closedDate,
+      daysLate: planned && closedDate > planned ? daysBetween(planned, closedDate) : 0,
+      olr: Array.from(new Set(items.map(function (i) { return i.olrStatus; }).filter(Boolean))).join(', ')
+    };
+  }).filter(function (c) { return c && c.closedDate && c.closedDate >= since && c.closedDate <= end; })
+    .sort(function (a, b) { return a.closedDate < b.closedDate ? 1 : -1; });
   return {
-    plan: p.plan, versions: p.versions, goals: (inPlan.length ? inPlan : p.goals).sort(function (a, b) { return a.number - b.number; }),
-    objectives: objectives, drafts: all.filter(function (o) { return o.status === 'Draft'; }), notes: notes
+    since: since, years: OUTCOME_YEARS, objectives: objectives, counts: counts, caps: caps,
+    missingDates: noDate.map(function (o) { return o.code + (o.service ? ' ' + o.service : ''); })
   };
 }
 
@@ -388,6 +427,6 @@ function citationsForPolicies(wb) {
 }
 
 module.exports = {
-  loadQiTool, hasQiTabs, missingTabs, objectivesView, itemsView, capSection, registerLinks, loadRegisters, ppSummary, citationsForPolicies,
+  loadQiTool, hasQiTabs, missingTabs, objectivesView, outcomesSection, itemsView, capSection, registerLinks, loadRegisters, ppSummary, citationsForPolicies,
   monthKey, datedLines, monitoring, planSheet, capRows
 };

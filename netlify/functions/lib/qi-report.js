@@ -13,7 +13,8 @@ const qt = require('./qi-tool');
 //   Section 5, 7  Individual Log, Compliance Log, Review Log, SRA tabs ...
 //   Section 6     Liaison app questionnaires completed in the month (from
 //                 the dashboard), and the Improvement Items tab
-//   Section 8     QI Plan tab (version history) and Draft objectives
+//   Section 8     objectives closed (QI Objectives: Outcome, Completed
+//                 date) and CAPs closed out in the last 2 years
 //   Section 9     the policy registers linked on the QI Report Setup tab
 // plus the report details entered on the dashboard (QI Monthly Reports).
 // The QI tabs are read from the month's Risk Tracking Tool, or, when that
@@ -144,9 +145,11 @@ async function gather(month) {
   if (!qiTool && !problems.some(function (p) { return /^QI & RM tabs/.test(p); })) problems.push('QI & RM tabs: the Risk Tracking Tool has no QI Plan tab. Add the "QI & RM tabs workbook" link (the workbook with QI Plan, QI Objectives, QI Results, Improvement Items and CAP Tracker).');
   if (qiTool) { const miss = qt.missingTabs(qiTool.wb); if (miss.length) problems.push('QI & RM tabs: ' + qiTool.name + ' is missing ' + miss.join(', ') + '.'); }
 
-  const emptyObj = { plan: { version: '?', effective: '' }, versions: [], goals: [], objectives: [], drafts: [], notes: [] };
+  const emptyObj = { plan: { lastReviewed: '', reviewedBy: '', riskManager: '', nextReview: '' }, goals: [], objectives: [], notes: [] };
   const obj = qiTool ? qt.objectivesView(qiTool.wb, month) : emptyObj;
-  if (obj.notes.length) problems.push('QI Objectives: ' + obj.notes.join('; ') + ' (the Plan in effect is ' + obj.plan.version + ').');
+  const outcomes = qiTool ? qt.outcomesSection(qiTool.wb, month) : null;
+  if (outcomes && outcomes.missingDates.length) problems.push('QI Objectives: ' + outcomes.missingDates.join(', ') + ' closed with no Completed date (left out of Section 8).');
+  if (qiTool && !obj.plan.lastReviewed) problems.push('QI Plan: no "Plan last reviewed" date.');
   const items = qiTool ? qt.itemsView(qiTool.wb) : { items: [] };
   let caps = null;
   if (qiTool && qiTool.wb.sheet('CAP Tracker')) {
@@ -167,8 +170,8 @@ async function gather(month) {
   const entered = objectives.filter(function (o) { return o.result && (o.result.status || o.result.valueText || o.result.total); }).length;
   const followUps = objectives.filter(function (o) { return o.result && (o.result.status === 'At risk' || o.result.status === 'Not met'); });
   const missingFollow = followUps.filter(function (o) { return !o.result.cause || !o.result.revisedAction; });
-  const versionAdopted = obj.versions.find(function (v) { return inMonth(v.effective, month); }) || null;
-  const draftsThisMonth = obj.drafts.filter(function (d) { return inMonth(d.updatedDate, month); });
+  // 620.C.1: the Plan is reviewed at least once a year.
+  const planOverdue = !!obj.plan.nextReview && obj.plan.nextReview < month + '-01';
   const stats = itemStats(items.items, month);
   const prechecks = {
     sources: {
@@ -180,19 +183,11 @@ async function gather(month) {
       objectiveSources: entered === objectives.length && objectives.length > 0,
       residentInput: !!(qs && qs.length),
       qiTracker: stats.active > 0 && stats.notUpdated.length === 0
-    },
-    version: {
-      goal: false,
-      objective: draftsThisMonth.length > 0 || !!(versionAdopted && versionAdopted.changes),
-      service: false,
-      riskManager: false,
-      cap: !!(caps && caps.caps.some(function (c) { return c.importedThisMonth || c.closedOutThisMonth; })),
-      annual: mo === 1
     }
   };
   return {
     month: month, monthLabel: monthLabel(month), due: dueDate(month), quarterEnd: quarterEnd, january: mo === 1,
-    info: info, qiFile: qiTool ? { id: qiTool.id, name: qiTool.name } : null, plan: obj.plan, versions: obj.versions, versionAdopted: versionAdopted, drafts: obj.drafts, draftsThisMonth: draftsThisMonth,
+    info: info, qiFile: qiTool ? { id: qiTool.id, name: qiTool.name } : null, plan: obj.plan, planOverdue: planOverdue, outcomes: outcomes,
     goals: obj.goals, objectives: objectives, entered: entered, followUps: followUps, missingFollow: missingFollow,
     caps: caps, questionnaires: qs, items: stats, risk: risk, policies: pp && pp.loaded ? pp : null, prechecks: prechecks, problems: problems
   };
@@ -204,6 +199,8 @@ function summary(d) {
   return {
     month: d.month, monthLabel: d.monthLabel, due: d.due, quarterEnd: d.quarterEnd, info: d.info, problems: d.problems,
     qiFile: d.qiFile ? d.qiFile.name : null,
+    plan: { lastReviewed: d.plan.lastReviewed, reviewedBy: d.plan.reviewedBy, nextReview: d.plan.nextReview, overdue: d.planOverdue },
+    outcomes: d.outcomes ? { since: d.outcomes.since, objectives: d.outcomes.objectives.length, counts: d.outcomes.counts, caps: d.outcomes.caps.length } : null,
     objectives: { total: d.objectives.length, entered: d.entered, followUps: d.followUps.length, missingFollow: d.missingFollow.map(function (o) { return o.code + (o.service ? ' ' + o.service : ''); }) },
     caps: d.caps ? d.caps.caps.map(function (c) { return { title: c.cap.title, total: c.total, open: c.open, closedThisMonth: c.closedThisMonth, closedSince: c.closedSince.length, unmarked: c.openItems.filter(function (i) { return !i.monitoring.markedThisMonth; }).length, readyToClose: c.readyToClose, recurrence: c.recurrence }; }) : null,
     capsSince: d.caps ? d.caps.since : '',
