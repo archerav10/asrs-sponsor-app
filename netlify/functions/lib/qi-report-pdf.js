@@ -7,7 +7,7 @@ const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
 // is a fillable field (checkbox, Yes/No/N/A list or text box), shaded
 // yellow like the template's fill-in cells.
 
-const TEMPLATE = { form: 'ASRS-620-06', name: 'Monthly QI & RM Status and Compliance Report', version: '20261025', policy: 'Governing policy: 12VAC35-105-620, last reviewed 20261025 · Also: 520 (20261025), 160 (20261025), 170 (20261022)' };
+const TEMPLATE = { form: 'ASRS-620-06', name: 'Monthly QI & RM Status and Compliance Report', policy: 'Governing policy: 12VAC35-105-620, last reviewed 20261025 · Also: 520 (20261025), 160 (20261025), 170 (20261022)' };
 
 const W = 792, H = 612, M = 34, CW = W - 2 * M;
 const NAVY = rgb(0.12, 0.23, 0.42), INK = rgb(0.1, 0.1, 0.12), MUTED = rgb(0.38, 0.4, 0.44), LINE = rgb(0.62, 0.68, 0.76);
@@ -198,7 +198,7 @@ async function writer(d) {
     form.updateFieldAppearances(font);
     const pages = doc.getPages();
     pages.forEach(function (p, i) {
-      const f1 = clean(TEMPLATE.form + ' ' + TEMPLATE.name + ' · Version ' + TEMPLATE.version);
+      const f1 = clean(TEMPLATE.form + ' ' + TEMPLATE.name);
       p.drawText(f1, { x: M, y: 22, size: 7, font: bold, color: MUTED });
       p.drawText(clean(TEMPLATE.policy), { x: M, y: 13, size: 6.5, font: font, color: MUTED });
       const pn = 'Page ' + (i + 1) + ' of ' + pages.length;
@@ -222,18 +222,18 @@ async function buildQiReportPdf(d) {
 
   // ---- Title and how-to ----
   w.h1('ASRS Monthly QI & RM Status and Compliance Report');
-  w.text('Monthly review of the QI & RM Plan: objectives, CAPs, serious incidents and risk, input from individuals, and compliance (12VAC35-105-620, 520, 160). For QI & RM Plan Version ' + d.plan.version + '. Generated from the ASRS Risk Tracking Tool' + (d.qiFile ? ' (' + d.qiFile.name + ')' : '') + '; yellow fields are filled in at the review.', { size: 8.3, color: MUTED });
+  w.text('Monthly review of the QI & RM Plan: objectives, CAPs, serious incidents and risk, input from individuals, and compliance (12VAC35-105-620, 520, 160). A record of where things stood for the month. Generated from the ASRS Risk Tracking Tool' + (d.qiFile ? ' (' + d.qiFile.name + ')' : '') + '; yellow fields are filled in at the review.', { size: 8.3, color: MUTED });
   if (d.problems.length) { w.gap(3); w.text('Could not read: ' + d.problems.join(' · ') + ' Those parts are left to fill in by hand.', { size: 8, color: RED }); }
   w.h2('How to complete this report');
   w.table([{ label: '', w: 1.3 }, { label: '', w: 8 }], [
-    [{ text: 'Purpose', bold: true }, 'This report holds the monthly status, monitoring and compliance review of the QI & RM Plan. The Plan holds goals, objectives and the risk management plan and changes only when its content changes; this report records progress every month.'],
+    [{ text: 'Purpose', bold: true }, 'This report holds the monthly status, monitoring and compliance review of the QI & RM Plan. The Plan holds goals, objectives and the risk management plan; this report records where they stood for the month.'],
     [{ text: 'When', bold: true }, 'Complete for each month by the 15th of the following month and present it at the monthly leadership review. The report is the meeting record (attendees, results reviewed, action items) required by Policy 620 B.'],
     [{ text: 'Before you start', bold: true }, 'Finish the month in the Risk Tracking Tool: Individual Log, every Compliance Log row and the Review Log; every objective\'s result on QI Results; a C or N and a dated update for every open citation on the CAP Tracker; a dated update on every open item on Improvement Items; and any policy reviews on the policy registers\' Review Log. Then complete the Notion monthly checklist.'],
     [{ text: 'Yellow cells', bold: true }, 'Fill in or replace. Write N/A with a reason when an item does not apply. Do not leave a section blank.'],
-    [{ text: 'Status words', bold: true }, 'On track, At risk, Not met, Met. Anything At risk or Not met goes in Section 3 with a cause and revised action within 30 days; two quarters in a row Not met goes to the Executive Director and into a new Plan version.'],
+    [{ text: 'Status words', bold: true }, 'On track, At risk, Not met, Met. Anything At risk or Not met goes in Section 3 with a cause and revised action within 30 days; two quarters in a row Not met goes to the Executive Director, who decides whether the objective changes.'],
     [{ text: 'Quarter-end months', bold: true }, 'January, April, July and October: also complete Section 7 for the quarter just ended. January: also complete Section 10 (annual compliance checklist).'],
-    [{ text: 'Plan changes', bold: true }, 'Section 8 checks the six version triggers and lists the steps for adopting a new version and marking the previous one superseded.'],
-    [{ text: 'Where it is kept', bold: true }, 'Save as "Monthly QI & RM Status and Compliance Report - yyyy-mm" (signed PDF) in "QI & RM / Monthly Reports". The twelve monthly reports and the Plan\'s version history are the evidence of ongoing monitoring (620.C.5).']
+    [{ text: 'Outcomes', bold: true }, 'Section 8 lists every objective closed in the last 2 years (met, not met, closed or dropped, against its target date) and every CAP closed out. Close an objective on the QI Objectives tab (Status Closed, Outcome, Completed date).'],
+    [{ text: 'Where it is kept', bold: true }, 'Save as "Monthly QI & RM Status and Compliance Report - yyyy-mm" (signed PDF) in "QI & RM / Monthly Reports". The twelve monthly reports are the evidence of ongoing monitoring (620.C.5).']
   ], { size: 7.6 });
 
   // ---- 1. Report information ----
@@ -242,7 +242,7 @@ async function buildQiReportPdf(d) {
     [{ text: 'Report month', bold: true }, d.monthLabel, { text: 'Report due', bold: true }, us(d.due)],
     [{ text: 'Prepared by (Risk Manager)', bold: true }, txt('prepared_by', info.preparedBy), { text: 'Date prepared', bold: true }, txt('date_prepared', us(info.datePrepared))],
     [{ text: 'Leadership review meeting date', bold: true }, txt('meeting_date', us(info.meetingDate)), { text: 'Attendees', bold: true }, txt('attendees', info.attendees)],
-    [{ text: 'QI & RM Plan version in effect', bold: true }, 'Version ' + d.plan.version, { text: 'Quarter-end month?', bold: true }, d.quarterEnd ? 'Yes - Section 7 completed below' : 'No']
+    [{ text: 'QI & RM Plan last reviewed', bold: true }, d.plan.lastReviewed ? { text: us(d.plan.lastReviewed) + (d.plan.reviewedBy ? ' by ' + d.plan.reviewedBy : '') + (d.planOverdue ? ' - more than 12 months ago (620.C.1)' : ''), color: d.planOverdue ? RED : INK } : txt('plan_reviewed', ''), { text: 'Quarter-end month?', bold: true }, d.quarterEnd ? 'Yes - Section 7 completed below' : 'No']
   ]);
   w.text('Sources reviewed', { size: 10, bold: true, color: NAVY });
   w.note('Check each source reviewed for this month. Pre-checked where the report found the record for the month; uncheck any you did not review.');
@@ -334,8 +334,7 @@ async function buildQiReportPdf(d) {
   w.checks([
     { label: 'Status updated on the CAP Tracker for every open citation (dated)', checked: d.caps && d.caps.caps.every(function (c) { return !c.open || c.updatedAll; }) },
     { label: 'Months compliant counted for items in monitoring (every open citation marked C or N this month); items that met their period (3 consecutive compliant months, or 6 if systemic or repeat) closed with evidence', checked: d.prechecks.sources.capMarked && !(d.caps && d.caps.caps.some(function (c) { return c.readyToClose.length; })) },
-    { label: 'Any recurrence: RCA within 30 days and the Policy 620 D decision recorded (revised CAP to DBHDS, or continue with added measures)', checked: false },
-    { label: 'A CAP opened, or all items of a CAP closed? If yes, the Plan\'s Open Corrective Action Plans list needs a new version (Section 8)', checked: d.prechecks.version.cap }
+    { label: 'Any recurrence: RCA within 30 days and the Policy 620 D decision recorded (revised CAP to DBHDS, or continue with added measures)', checked: false }
   ], 'cap_check');
 
   // ---- 5. Serious incidents and risk ----
@@ -384,7 +383,7 @@ async function buildQiReportPdf(d) {
     ['Items overdue', String(it.overdue.length), it.overdue.join(', ') || 'None'],
     ['Completed this month (completed date and evidence entered)', String(it.completed.length), it.completed.join(', ') || 'None'],
     ['New items or ideas added this month', String(it.added.length), it.added.join(', ') || 'None'],
-    ['Promoted to a Plan objective, or dropped', String(it.promotedDropped.length), (it.promotedDropped.join(', ') || 'None') + (it.promotedDropped.some(function (x) { return /promoted/.test(x); }) ? ' (promotion needs a new Plan version, Section 8)' : '')]
+    ['Promoted to a Plan objective, or dropped', String(it.promotedDropped.length), it.promotedDropped.join(', ') || 'None']
   ], { size: 7.4 });
 
   // ---- 7. Quarter-end ----
@@ -411,29 +410,39 @@ async function buildQiReportPdf(d) {
     w.table([{ label: 'Quarter-end item', w: 4 }, { label: 'Done?', w: 0.7 }, { label: 'Summary', w: 6 }], rows7, { size: 7.3 });
   }
 
-  // ---- 8. Plan version ----
-  w.h2('8. Does the QI & RM Plan need a new version? (620.C.1; Policy 620 G)', 160);
-  w.note('Check every trigger that occurred this month. Pre-checked where the Risk Tracking Tool records it; confirm at the review. If any did, adopt a new version within 30 days.');
-  const vp = d.prechecks.version;
-  const anyV = vp.goal || vp.objective || vp.service || vp.riskManager || vp.cap || vp.annual;
-  w.checks([
-    { label: 'A goal was added, removed or reworded', checked: vp.goal },
-    { label: 'An objective was added or removed, or its measure, target amount or target date changed' + (d.draftsThisMonth.length ? ' (' + d.draftsThisMonth.length + ' draft change' + (d.draftsThisMonth.length === 1 ? '' : 's') + ' this month: ' + d.draftsThisMonth.map(function (x) { return x.code; }).join(', ') + ')' : ''), checked: vp.objective },
-    { label: 'A licensed service or location was added or closed', checked: vp.service },
-    { label: 'The Risk Manager changed', checked: vp.riskManager },
-    { label: 'A CAP was opened, or all items of a CAP were closed', checked: vp.cap },
-    { label: 'Annual review (January): a new version is adopted even if nothing else changed', checked: vp.annual },
-    { label: 'None of the above: the current version stays in effect (results, CAP item updates, improvement items, notes, other owner changes and typo fixes do not need a new version)', checked: !anyV }
-  ], 'version');
-  w.table([{ label: '', w: 2 }, { label: '', w: 8 }], [[{ text: 'New version adopted', bold: true }, txt('new_version', d.versionAdopted ? 'Version ' + d.versionAdopted.version + ' adopted ' + us(d.versionAdopted.effective) + (d.versions.find(function (v) { return v.supersededOn === d.versionAdopted.effective; }) ? '; Version ' + d.versions.find(function (v) { return v.supersededOn === d.versionAdopted.effective; }).version + ' superseded' : '') : '')]]);
-  w.text('How to make a new Plan version', { size: 9, bold: true, color: NAVY });
-  ['1. Save a copy of the current Plan named "ASRS Quality Improvement and Risk Management Plan - Version yyyymmdd" using the adoption date. Never edit an earlier version.',
-    '2. Make the changes. Update the version date in the title, header and footer, and the effective statement under Scope.',
-    '3. In the Version History, add the new version\'s row and enter the Superseded on date on the previous version\'s row.',
-    '4. Sign and date the Approval section. The new version takes effect that day and the previous version ends the same day.',
-    '5. Save the signed PDF in "QI & RM Plan / Version History". Rename the previous version\'s PDF to end with "- SUPERSEDED yyyy-mm-dd".',
-    '6. Record it here and on the Risk Tracking Tool\'s QI Plan tab (version history, version in effect; Draft objectives become Active), add it to the Review Log, and tell staff about any change that affects their work.'
-  ].forEach(function (s) { w.text(s, { size: 7.8, indent: 6 }); });
+  // ---- 8. Objective outcomes ----
+  const oc = d.outcomes;
+  w.h2('8. Objective outcomes and closed CAPs - last 2 years (620.C.4, 620.C.5)', 120);
+  if (!oc) {
+    w.text('Could not read the QI Objectives tab. List objectives closed in the last 2 years by hand.', { size: 8.3, color: RED });
+  } else {
+    w.note('Every objective closed from ' + us(oc.since) + ' to the end of ' + d.monthLabel + ', newest first, from the QI Objectives tab (Status Closed, Outcome, Completed date).');
+    const order = ['Met', 'Not met', 'Closed', 'Dropped'];
+    const counts = order.filter(function (k) { return oc.counts[k]; }).map(function (k) { return oc.counts[k] + ' ' + k.toLowerCase(); })
+      .concat(Object.keys(oc.counts).filter(function (k) { return order.indexOf(k) === -1; }).map(function (k) { return oc.counts[k] + ' ' + k; }));
+    w.text(oc.objectives.length ? oc.objectives.length + ' objective' + (oc.objectives.length === 1 ? '' : 's') + ' closed: ' + counts.join(', ') + '.' : 'No objectives closed in the last 2 years.', { size: 8.5, bold: true });
+    if (oc.objectives.length) {
+      const outColor = function (o) { return o === 'Met' ? GREEN : o === 'Not met' ? RED : INK; };
+      w.table([{ label: 'Code', w: 0.8 }, { label: 'Objective', w: 5.2 }, { label: 'Target date', w: 1.1 }, { label: 'Completed', w: 1.1 }, { label: 'Outcome', w: 1.1 }, { label: 'Note', w: 2.6 }],
+        oc.objectives.map(function (o) {
+          return [
+            { text: o.code + (o.service ? '\n' + o.service : ''), bold: true },
+            (o.goal ? 'Goal ' + o.goalNumber + ' ' + o.goal + ': ' : '') + o.objective,
+            o.targetDate ? us(o.targetDate) : '-',
+            us(o.completedDate) + (o.targetDate ? (o.daysLate ? '\n' + o.daysLate + ' days after target' : '\nby target') : ''),
+            { text: o.outcome, bold: true, color: outColor(o.outcome) },
+            o.note || ''
+          ];
+        }), { size: 7.1 });
+    }
+    w.text('CAPs closed out (all citations closed)', { size: 9.5, bold: true, color: NAVY });
+    if (oc.caps.length) {
+      w.table([{ label: 'CAP', w: 4.4 }, { label: 'Citations', w: 0.9 }, { label: 'Planned completion', w: 1.4 }, { label: 'Closed', w: 1.6 }, { label: 'OLR', w: 1.6 }],
+        oc.caps.map(function (c) {
+          return [c.title, String(c.citations) + (c.repeat ? ' (' + c.repeat + ' repeat)' : ''), c.plannedDate ? us(c.plannedDate) : '-', us(c.closedDate) + (c.plannedDate ? (c.daysLate ? '\n' + c.daysLate + ' days after planned' : '\nby planned date') : ''), c.olr || '-'];
+        }), { size: 7.1 });
+    } else w.text('No CAPs closed out in the last 2 years.', { size: 8 });
+  }
 
   // ---- 9. Monthly compliance checklist ----
   w.h2('9. Monthly compliance checklist', 200);
@@ -451,7 +460,7 @@ async function buildQiReportPdf(d) {
     ['620.E', 'Input from individuals and ARs documented; survey results recorded in survey months; improvements noted', 'Section 6'],
     ['Policy 620 A', 'QI Improvement Items Tracker reviewed: every open item updated; overdue items addressed', 'Section 6; tracker'],
     ['440 / 450', 'New hires oriented within 15 business days; overdue retraining flagged, including annual ASRS Hospitality and Person-Centered Thinking training', 'Section 2 (4a, 4b)'],
-    ['620.C.1; 620 G', 'Plan version check done; new version made within 30 days of any trigger', 'Section 8'],
+    ['620.C.5', 'Objectives finished this month closed on QI Objectives with outcome and completed date', 'Section 8'],
     ['Policy 620 B.5', 'Review Log entry made and the Notion monthly checklist completed', 'Risk Tracking Tool; Notion'],
     ['150; 470; P&P review', 'Scheduled and triggered policy reviews done; related documents reconciled; overdue policies on a catch-up schedule', 'Section 9 policy review block; P&P Monthly Review Form']
   ].map(function (x) { return [{ text: x[0], bold: true }, x[1], sel('m9', YNA, ''), x[2]]; });
@@ -476,12 +485,12 @@ async function buildQiReportPdf(d) {
   if (!d.january) {
     w.text('N/A - completed in the January report only.', { size: 8.3 });
   } else {
-    w.note('Complete after the annual SRA and before the Plan\'s annual version.');
+    w.note('Complete after the annual SRA and the Plan\'s annual review.');
     const A = [
       { group: 'Quality improvement program (12VAC35-105-620)' },
       ['620.A', 'Written QI policies and procedures are implemented; the program identifies, monitors and evaluates clinical and service quality on an ongoing basis', 'Policy 620; QI & RM Plan; monthly reports'],
       ['620.B', 'Standard QI tools are used, including root cause analysis, and a QI plan is in place', 'Policy 620 F; RCA Log; QI & RM Plan'],
-      ['620.C.1', 'The Plan was reviewed and a version adopted within the last 12 months', 'Plan Version History; signed version'],
+      ['620.C.1', 'The Plan was reviewed within the last 12 months' + (d.plan.lastReviewed ? ' (last reviewed ' + us(d.plan.lastReviewed) + ')' : ''), 'QI Plan tab: Plan last reviewed; Section 1'],
       ['620.C.2', 'Every goal has a measurable objective with baseline, target amount, target date, data source and owner', 'Plan: Goals and Measurable Objectives'],
       ['620.C.3', 'The DBHDS statewide measure is included and reported: community inclusion or meaningful work', 'Plan Goal 1; monthly reports by service'],
       ['620.C.4', 'Every approved CAP is referenced in the Plan and its items are monitored monthly with the monitoring period applied', 'Plan: Open Corrective Action Plans; CAP Tracker; monthly reports'],

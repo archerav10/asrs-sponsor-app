@@ -2277,91 +2277,62 @@ logging the service starts the next cycle. Dry run:
 removed entries have Active unchecked). IDs are in `lib/ids.js`. Connect
 your Notion integration to both ("..." -> Connections).
 
-### QI & RM (admin dashboard; Plan objectives, monthly results, issues and opportunities)
+### QI & RM (admin dashboard; Monthly QI & RM Status and Compliance Report)
 
 **Admin Dashboard -> QI & RM tab**, for admins holding the **Executive
 Director** or **Risk Manager** role (Admin Accounts > Roles; checked on
-every request, `requireQiAccess`). `lib/qi-rm.js`, `get-qi-rm`,
-`qi-rm-action`. Feeds Sections 2, 3 and 6 of the Monthly QI & RM Status
-and Compliance Report (ASRS-620-06).
+every request, `requireQiAccess` in `lib/qi-rm.js`). The tab holds only the
+**Monthly report**. Since December 2026 the QI & RM Plan's records are kept
+in the **Risk Tracking Tool** (ASRS-520-01), not in the dashboard:
 
-- **Objectives & results:** every objective of the Plan version in effect,
-  grouped by goal (with the goal's notes, editable). Pick a month (defaults
-  to last month until the 15th, then the current month). Each objective
-  shows target, baseline and last month; enter this month's result as
-  "count of total" (shown as %) or text, a status and a comment. The app
-  **suggests** a status: "Reach by date" objectives are compared with a
-  straight line from the baseline (on the Plan's effective date) to the
-  target (on the target date): at or above the line On track, up to 10
-  points below At risk, further Not met, at the target Met; "Hold each
-  period" objectives must be at the target. At risk / Not met opens the
-  **follow-up** (cause, revised action, owner, due; Policy 620 B) and shows
-  **quarters not met in a row** (latest result in each quarter). 6a is
-  filled from CAP Review (citations closed of all citations).
-- **Plan versions (Policy 620 G):** owner, data source and review change in
-  place. Changing an objective's wording, measure, baseline, target, target
-  date, trend, service or goal, adding an objective, or marking one to be
-  removed, makes a **draft for the next version** (Plan & drafts). **Adopt
-  a new Plan version** (yyyymmdd, effective date) makes drafts the
-  objectives in effect, retires the ones they replace or that were marked,
-  carries the rest over and sets the previous version's Superseded On.
-  Results follow an objective across versions (via Replaces).
-- **Issues & opportunities:** the QI Improvement Items Tracker (ASRS-620-09),
-  one log with **Type** Issue/Opportunity, **Source** (SRA, RCA, CAP, input
-  from individuals, inspection, leadership, risk management, reporting,
-  staff, other) and **Source detail** (free text). Add update (dated; can
-  change status and due date), **Complete** (date and evidence required,
-  link optional), **Promote to Plan** (baseline, target and target date
-  required; makes a draft objective), **Drop** (reason required), Edit.
-  Overdue = Open/On hold past the due date.
-- **Monthly report** (`qi-report`, `lib/qi-report.js`, `lib/qi-report-pdf.js`):
-  the Monthly QI & RM Status and Compliance Report (ASRS-620-06) as a
-  fillable PDF laid out like the Word template (landscape, Sections 1-11,
-  template footer). Report details (prepared by, dates, attendees, the
-  Risk Tracking Tool link) are saved per month in **QI Monthly Reports**;
-  a new month starts from the last month's tool link
-  (`RISK_TOOL_DEFAULT_LINK` the first time). "Check what the report will
-  contain" shows what was found and what's missing before generating.
-  Sources: Section 1 sources pre-checked where the record exists;
-  Sections 2-3 from objectives and results; Section 4 from CAP Review
-  (every open citation, and those closed since the start of the previous
-  quarter); Section 5 and 7 from the **Risk Tracking Tool** (`lib/risk-tool.js`
-  reads the .xlsx from Drive with `lib/xlsx.js`: Individual Log incidents
-  and RCA due dates, Care Concerns & Risk Triggers month column, Compliance
-  Log rows/unmarked/findings, Compliance Summary check, Review Log, and in
-  January/April/July/October the Quarterly & Annual Worksheet, quarter
-  findings and the SRA sheet); Section 6 lists the Liaison app
-  questionnaires completed in the month and the improvement item counts;
-  Section 8 triggers pre-checked from draft objective changes, Plan
-  versions and CAP imports/close-outs. Sections 8-11 and anything not
-  found are fillable fields (checkboxes, Yes/No/N/A lists, text boxes).
-- **Policies** (`lib/policies.js`): the policy register from the ASRS-620-08
-  Policy-Document Register. **Import** each licensed service's .xlsx (Policy
-  Index and Document Register sheets; service picked from the file name or
-  chosen); policies match on section + title and documents on name + form
-  ID, so a policy in both registers is one row with both services; imports
-  run in chunks of 18 rows and re-importing keeps the dashboard's review
-  history. Filters: Needs attention (overdue, due this month, open CAP
-  citations of that section not yet reviewed since the inspection, related
-  documents to reconcile), Due this month, All active, Documents, Repealed.
-  **Mark reviewed** logs the review (trigger: scheduled annual, regulation
-  or guidance change, citation, RCA/SRA finding, system change, other;
-  detail required unless scheduled), moves Last Reviewed and Next Review
-  Due (+12 months), and when revised records what changed, the new revised
-  date and staff notification; related documents (governing policy or
-  "policies that mention it" include the section) updated at the same time
-  are marked Current with the new version, the rest are flagged In Sync =
-  Review until **Mark reconciled**. Feeds the report's Section 9 P&P block
-  (scheduled this month and reviewed, triggered reviews, policies updated,
-  staff notified, documents reconciled, overdue). Notion: Policy Register,
-  Policy Documents, Policy Reviews.
-- **Data (Notion, under ASRS Compliance Checklists):** QI Plan Versions,
-  QI Goals, QI Objectives, QI Objective Results (one row per objective per
-  month), the existing QI Improvement Items Tracker (Type, Description,
-  Source Detail, Added By, Date Added, Last Updated added), QI Item
-  Updates, QI Monthly Reports, Policy Register, Policy Documents and Policy
-  Reviews. IDs in `lib/ids.js`. The Notion integration needs a connection
-  to all ten.
+| Tool tab | What it holds |
+|---|---|
+| QI Plan | **Plan last reviewed** date, reviewed by, Risk Manager, next review due (12 months on, 620.C.1), and the goals |
+| QI Objectives | one row per objective (and service): measure, baseline, target, **Target date**, owner, data source, **Status** (Active / Closed), **Outcome** (Met / Not met / Closed / Dropped), **Completed date**, outcome note |
+| QI Results | one row per objective per month: count, total, status, comment, cause and revised action |
+| Improvement Items | the QI Improvement Items Tracker (ASRS-620-09) with dated updates |
+| CAP Tracker | every citation of every CAP: planned completion, monthly C/N marks, closed date |
+| QI Report Setup | links to the three policy registers (ASRS-620-08) and how each report section is built |
+
+There is no Plan version control: the report is a record of where things
+stood for the month. To change an objective, close its row (Status Closed,
+an Outcome and the Completed date) and add a new Active row.
+
+- **Monthly report** (`qi-report`, `qi-rm-action`, `lib/qi-report.js`,
+  `lib/qi-tool.js`, `lib/qi-report-pdf.js`): the Monthly QI & RM Status and
+  Compliance Report (ASRS-620-06) as a fillable PDF laid out like the Word
+  template (landscape, Sections 1-11). Report details (prepared by, dates,
+  attendees, the Risk Tracking Tool link, and a second workbook link for
+  the QI tabs if the month's tool doesn't have them) are saved per month in
+  **QI Monthly Reports** (Notion); a new month starts from the last month's
+  links (`RISK_TOOL_DEFAULT_LINK` the first time). "Check what the report
+  will contain" shows what was found and what's missing before generating.
+  - Section 1: report details, **QI & RM Plan last reviewed** (date and by
+    whom, in red when more than 12 months ago), sources pre-checked.
+  - Sections 2-3: each Active objective's result and status for the month,
+    last month, quarters Not met in a row, follow-up for At risk / Not met.
+  - Section 4: CAP Tracker, every open citation and those closed since the
+    start of the previous quarter, with the monitoring count.
+  - Sections 5 and 7: incident, compliance and quarter-end tabs
+    (`lib/risk-tool.js` reads the .xlsx from Drive with `lib/xlsx.js`).
+  - Section 6: Liaison app questionnaires for the month and the
+    improvement item counts.
+  - **Section 8, Objective outcomes and closed CAPs, last 2 years
+    (620.C.4, 620.C.5):** every objective closed with a Completed date in
+    the 24 months up to the end of the report month, newest first (code,
+    service, objective, target date, completed date and days after target,
+    outcome, note), totals by outcome, and every CAP whose citations are
+    all closed (citations, repeats, planned completion, closed date, OLR).
+    A Closed objective with no Completed date is listed as a problem and
+    left out. Improvement items are not listed here (no regulation asks for
+    their history; Section 6 covers current activity).
+  - Section 9: the monthly checklist and the P&P block from the policy
+    registers' Policy Index, Document Register and Review Log.
+  - Sections 10-11 and anything not found are fillable fields.
+- **Data (Notion):** QI Monthly Reports (`QI_REPORTS_DB_ID`). The older
+  Notion QI Plan Versions, Goals, Objectives, Results, Item Updates and
+  Policy databases are no longer read by the app; their data stays in
+  Notion as history.
 
 ### CAP Review (admin dashboard; DBHDS Corrective Action Plans)
 
