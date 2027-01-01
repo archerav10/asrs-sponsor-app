@@ -3272,3 +3272,16 @@ homes, roles) for one person at a time, and is where new admins are added.
   these still show a placeholder alert. Next build pass.
 - **Password reset self-service.** For now, resets go through the admin
   tool, matching "I provision/store one for each."
+
+### Training home (OpalineRoad)
+
+OpalineRoad is a practice home with two made-up residents: AS (Alex Sample) and JD (Jordan Demo). Use it to try the Provider app, the admin dashboard and the Liaison app, and to review reports, without touching real data.
+
+- **Login:** the ASRS Training admin account (Admin Accounts) is granted only OpalineRoad, for both the dashboard and the Liaison app. Each report that is scoped by Granted Locations therefore shows the training home alone. Real accounts are not granted OpalineRoad, so their reports leave it out.
+- **Agency-wide parts:** `lib/training.js` lists the training homes.
+  - The QI & RM report's liaison questionnaires skip training homes.
+  - A training-only account's KPIs hide the agency-wide referral pipeline, and the QI items that name no home.
+  - The QI & RM report itself needs the Executive Director or Risk Manager role, which the training account does not have.
+- **No texts:** the alert, reminder and text jobs list the six real homes by name, so the training home never sends texts. No sponsor record exists for it, so no weekly focus texts go out either.
+- **Data:** medications (made-up, common over-the-counter items), Daily Progress Note templates, first aid, emergency supplies and physical environment lists, an annual plan and ISP outcomes are all in Notion under Location OpalineRoad. The Drive folders are under Facility Reporting/OpalineRoad.
+- **Adding another training home:** add its name to `TRAINING_LOCATIONS` in `lib/training.js`, and never grant it to a real account.

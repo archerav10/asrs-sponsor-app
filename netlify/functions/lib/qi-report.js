@@ -1,4 +1,5 @@
 const { queryDatabaseAll, createPage, updatePage, getPlainText } = require('./notion');
+const { isTrainingLocation } = require('./training');
 const { id: configId } = require('./ids');
 const qi = require('./qi-rm');
 const rt = require('./risk-tool');
@@ -102,7 +103,7 @@ async function questionnaires(month) {
       resident: getPlainText(r['Resident Initials']), spokeWith: getPlainText(r['Spoke With']), liaison: getPlainText(r['Liaison']),
       pdfLink: getPlainText(r['PDF Link'])
     };
-  }).filter(function (q) { return inMonth(q.submittedAt, month); })
+  }).filter(function (q) { return inMonth(q.submittedAt, month) && !isTrainingLocation(q.location); })
     .sort(function (a, b) { return a.submittedAt < b.submittedAt ? -1 : 1; });
 }
 

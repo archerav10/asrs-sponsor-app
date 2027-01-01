@@ -1,4 +1,5 @@
 const { queryDatabaseAll, getPlainText } = require('./notion');
+const { isTrainingOnly } = require('./training');
 const { id: configId } = require('./ids');
 const qi = require('./qi-rm');
 
@@ -404,6 +405,11 @@ async function pipeline(locations, b) {
 
 // ---------- entry ----------
 
+const TRAINING_PIPELINE = {
+  rows: ['Clients', 'DSPs', 'Sponsors'].map(function (k) { return { branch: k, received: 0, open: 0, results: 0, closed: 0, months: emptyMonths() }; }),
+  note: 'Training account: the referral pipeline is agency-wide, so it is not shown here.'
+};
+
 const HANDLERS = { exceptional: exceptional, outings: outings, interviews: interviews, checkins: checkins, staffVoice: staffVoice, qi: qiItems, caps: caps, training: training, pipeline: pipeline };
 
 async function section(name, opts) {
@@ -420,7 +426,15 @@ async function section(name, opts) {
     locations = [pick];
   }
   const b = yearBounds(year, opts.today);
+  // A training-only account sees its training home alone: the agency-wide
+  // parts (the referral pipeline, QI items that name no home) stay hidden.
+  if (isTrainingOnly(granted) && name === 'pipeline') return Object.assign({ section: name, year: year, start: b.start, asOf: b.asOf, current: b.current, locations: locations }, TRAINING_PIPELINE);
   const data = await HANDLERS[name](locations, b, granted.slice().sort());
+  if (isTrainingOnly(granted) && name === 'qi') {
+    data.items = data.items.filter(function (i) { return i.where !== 'Agency-wide'; });
+    data.total = data.items.length;
+    data.agencyWide = 0;
+  }
   return Object.assign({ section: name, year: year, start: b.start, asOf: b.asOf, current: b.current, locations: locations }, data);
 }
 
