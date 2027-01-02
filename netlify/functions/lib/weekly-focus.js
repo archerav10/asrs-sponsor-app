@@ -166,7 +166,8 @@ function sponsorFromPage(page) {
     phone: getPlainText(p['Phone Number']),
     location: getPlainText(p['Location']),
     residentInitials: getPlainText(p['Resident Initials']),
-    smsOptedIn: getPlainText(p['SMS Consent Status']) === 'Opted In'
+    smsOptedIn: getPlainText(p['SMS Consent Status']) === 'Opted In',
+    weeklyFocusOptedOut: !!(p['Weekly Focus Opted Out'] && p['Weekly Focus Opted Out'].checkbox)
   };
 }
 
@@ -176,6 +177,13 @@ function sponsorFromPage(page) {
 async function activeSponsors() {
   const pages = await queryDatabaseAll(SPONSORS_DB_ID, { property: 'Provider App Enabled', checkbox: { equals: true } });
   return pages.map(sponsorFromPage).filter(function (s) { return s.email; });
+}
+
+// The sponsors who get the Weekly Focus: active sponsors, less anyone an
+// admin has taken off it with "Weekly Focus Opted Out" on the Sponsors
+// table (they keep their app login and show in the other reports).
+async function focusSponsors() {
+  return (await activeSponsors()).filter(function (s) { return !s.weeklyFocusOptedOut; });
 }
 
 // Every sponsor row (enabled or not) with this phone number, for text
@@ -405,6 +413,7 @@ module.exports = {
   saveContent,
   markContentSent,
   activeSponsors,
+  focusSponsors,
   documentationStatus,
   countDocsBehind,
   responsesForSponsor,

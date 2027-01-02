@@ -42,7 +42,7 @@ async function runWeeklySend(options) {
   const now = options.now || new Date();
   const weekOf = options.weekOf || wf.weekOfFor(now);
   const contents = await wf.contentsForWeek(weekOf);
-  const sponsors = await wf.activeSponsors();
+  const sponsors = await wf.focusSponsors();
   const existing = await wf.responsesForWeek(weekOf);
   const alreadyHave = new Set(existing.map(function (r) { return r.sponsorEmail.toLowerCase(); }));
   const results = [];
@@ -136,7 +136,7 @@ async function runReminders(options) {
   const pending = (await wf.responsesForWeek(weekOf)).filter(function (r) {
     return r.status === 'Pending' && !r.reminderSent;
   });
-  const sponsors = await wf.activeSponsors();
+  const sponsors = await wf.focusSponsors();
   const byEmail = {};
   sponsors.forEach(function (s) { byEmail[s.email.toLowerCase()] = s; });
 
