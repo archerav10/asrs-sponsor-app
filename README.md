@@ -1234,6 +1234,29 @@ one that hasn't started yet.
   given when the feature was scoped.
 - **New env var:** `MONTHLY_CHECKLIST_DB_ID`.
 
+#### Monthly Location Checklist (PDF)
+
+The Monthly Checklist tab also downloads a printable **Monthly Location
+Checklist** for one or more locations and a month (last, this or next),
+all in one PDF, each location starting on its own page
+(`admin-location-checklist.js`, `lib/location-checklist.js`,
+`lib/location-checklist-pdf.js`). Nothing is saved; it's built from what's
+on file each time. Lines are checked off by hand for now (the items may
+later move into the Liaison app). It lists, per location:
+
+- Sponsor and DSP/Secondary DSP (ASRS People), the Residential Liaison,
+  resident initials, and each resident's plan year, next annual packet due
+  date and Q1–Q4 due dates (15 days after each quarter ends, same as the
+  Compliance tab). Red edge: overdue in the app; yellow: due or ending this month.
+- Sections A–H: liaison oversight (visit, licensing drill at the visit,
+  licensing compliance report, one line per weekly call, Q&A, resident
+  interviews), resident plans and reports, safety and home, medications
+  and health, daily documentation, sponsor and staff, quality and program
+  reports (the agency-wide RM/QA report shows on every location for
+  awareness), other items.
+- Large areas for this month's focus items and "What are we getting
+  better at this month?", then sign-off lines.
+
 ### Daily Progress Notes (sixth process — per resident, per day, versioned template)
 
 A daily narrative + compliance checklist per resident, entered from the
