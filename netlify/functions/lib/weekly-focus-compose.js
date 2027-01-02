@@ -23,7 +23,7 @@ function weekOptions(now) {
 // Active sponsors at the admin's granted locations, by Notion page ID.
 async function sponsorsFor(session) {
   const granted = new Set(session.grantedLocations || []);
-  return (await wf.activeSponsors())
+  return (await wf.focusSponsors())
     .filter(function (s) { return granted.has(s.location); })
     .sort(function (a, b) { return a.location.localeCompare(b.location) || a.name.localeCompare(b.name); });
 }

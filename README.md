@@ -2084,6 +2084,8 @@ attaching.
 
 ### Sponsored Residential Weekly Focus (ninth process — weekly sponsor check-in)
 
+**Taking a sponsor off the Weekly Focus:** tick **Weekly Focus Opted Out** on their Sponsors row. They then get no Weekly Focus texts, emails or reminders, and drop out of the compose list and the oversight board. Their app login and the other reports are unchanged.
+
 A weekly communication to each sponsor with app access (`Provider App
 Enabled`), plus a required check-in. Sponsors are independent
 contractors with their own priorities, so **every message is

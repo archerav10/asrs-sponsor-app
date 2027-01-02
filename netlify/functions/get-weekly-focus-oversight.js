@@ -27,7 +27,7 @@ exports.handler = async function (event) {
       wf.contentSince(since),
       wf.responsesSince(since),
       wf.openFollowUps(),
-      wf.activeSponsors()
+      wf.focusSponsors()
     ]);
     const responses = results[2].filter(mine);
 
