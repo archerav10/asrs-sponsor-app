@@ -14,7 +14,7 @@ const lr = require('./location-report');
 //
 // Resident initials only; nothing clinical.
 
-const QUARTERLY_DAYS_AFTER_END = 15; // same as the Compliance tab (lib/compliance.js)
+const { QUARTERLY_DAYS_AFTER_END } = require('./compliance'); // same rule as the Compliance tab
 
 function pad(n) { return String(n).padStart(2, '0'); }
 function addDays(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }

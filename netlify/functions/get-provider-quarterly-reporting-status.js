@@ -7,8 +7,8 @@ const { quarterlyStatusForState } = require('./lib/compliance');
 // Read-only, sponsor-facing traffic light — mirrors the current AND prior
 // cycle logic in get-quarterly-reporting-oversight.js, but collapses it
 // down to one dot per resident since sponsors can't act on this here.
-// A quarter's reports are due 15 days after it ends: yellow in the last
-// 7 of those days, red after (the same rule as My Home's Compliance).
+// A quarter's reports are due 7 days after it ends: yellow for those
+// 7 days, red after (the same rule as My Home's Compliance).
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'GET') {
@@ -25,7 +25,7 @@ exports.handler = async function (event) {
       const statuses = await Promise.all(records.map(async function (record) {
         const state = await computeQuarterlyReportingForRecord(session.location, resident, record.service, record);
         // Same rule as My Home's Compliance (lib/compliance.js): each
-        // quarter is due 15 days after it ends, yellow in the last 7.
+        // quarter is due 7 days after it ends, yellow until then.
         return worstOf(quarterlyStatusForState(state).map(function (q) { return q.status; }));
       }));
 

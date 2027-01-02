@@ -20,8 +20,8 @@ const PHYSICAL_ENV_DB_ID = process.env.PHYSICAL_ENV_DB_ID;
 //   Annual Planning      yellow once the 6-week window opens (the screen
 //                        unlocks); red once past due; red if a resident
 //                        has no Annual Planning on file at all.
-//   Quarterly Reporting  each quarter's reports are due 15 days after the
-//                        quarter ends; yellow in the 7 days before that.
+//   Quarterly Reporting  each quarter's reports are due 7 days after the
+//                        quarter ends; yellow for those 7 days.
 //   Training & Cert.     yellow 30 days before an item expires; red when
 //                        expired or any item has never been completed.
 //   First Aid, Emergency Supplies, Physical Environment, Fire Drill
@@ -35,7 +35,7 @@ const PHYSICAL_ENV_DB_ID = process.env.PHYSICAL_ENV_DB_ID;
 // An area that can't be checked (a lookup failed) reads "unknown" rather
 // than failing the whole card, and doesn't count toward the overall light.
 
-const QUARTERLY_DAYS_AFTER_END = 15;
+const QUARTERLY_DAYS_AFTER_END = 7;
 const QUARTERLY_YELLOW_DAYS = 7;
 
 function todayISO(now) { return (now || new Date()).toISOString().slice(0, 10); }
@@ -154,8 +154,8 @@ async function annualArea(location, residents, now) {
 }
 
 // ---- Quarterly Reporting ----
-// One quarter's light: nothing owed until it ends; then due 15 days
-// after its last day, yellow in the final 7 days, red once past due.
+// One quarter's light: nothing owed until it ends; then due 7 days
+// after its last day, yellow until then, red once past due.
 function quarterStatus(q, now) {
   if (!q.isOpen || q.missingCount === 0) return null;
   const due = addDaysISO(q.end, QUARTERLY_DAYS_AFTER_END);
@@ -304,4 +304,4 @@ function parseResidents(residentInitials) {
   return (residentInitials || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
 }
 
-module.exports = { homeCompliance, locationCompliance, parseResidents, annualStatus, quarterStatus, quarterlyStatusForState, worst };
+module.exports = { QUARTERLY_DAYS_AFTER_END, homeCompliance, locationCompliance, parseResidents, annualStatus, quarterStatus, quarterlyStatusForState, worst };
