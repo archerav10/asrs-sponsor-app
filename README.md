@@ -1246,7 +1246,7 @@ later move into the Liaison app). It lists, per location:
 
 - Sponsor and DSP/Secondary DSP (ASRS People), the Residential Liaison,
   resident initials, and each resident's plan year, next annual packet due
-  date and Q1–Q4 due dates (15 days after each quarter ends, same as the
+  date and Q1–Q4 due dates (7 days after each quarter ends, same as the
   Compliance tab). Red edge: overdue in the app; yellow: due or ending this month.
 - Sections A–H: liaison oversight (visit, licensing drill at the visit,
   licensing compliance report, one line per weekly call, Q&A, resident
@@ -2534,7 +2534,7 @@ each area's own helpers so its lights agree with the area's own screens:
 |---|---|
 | Residents' Medical | Physical, Dental, Labwork, TB Test each due 12 months after the last one; yellow 30 days before; red when overdue or none on file |
 | Annual Planning | yellow once the 6-week window opens (the screen unlocks); red once past due, or when a resident has no Annual Planning on file |
-| Quarterly Reporting | each quarter due 15 days after it ends; yellow in the last 7 of those days; red after |
+| Quarterly Reporting | each quarter due 7 days after it ends; yellow for those 7 days; red after |
 | Training & Certification | per staff member at the home: yellow 30 days before an item expires; red when expired or any item never completed |
 | First Aid, Emergency Supplies, Physical Environment, Fire Drill | unchanged from the Home screen's own lights (`lib/report-due-date.js`) |
 | Daily Progress Notes | per resident, a day counts once its note is signed. Shows the last completed day and the days missed in the 30 days before it. Red: any missed day in that window, or nothing completed for 3+ days; yellow: last completed day 2 days ago; green: today or yesterday done. `lib/compliance-records.js` |
