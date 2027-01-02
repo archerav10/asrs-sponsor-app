@@ -819,6 +819,17 @@
 
     <div id="checklist-tab-content" style="display:none;">
       <p class="meta" style="margin: -6px 0 16px; font-size: 13px; color: #777;">One checklist per location, due by the end of each month. Falling behind locks the next month until the missed one is caught up.</p>
+      <div class="rp-card" id="lc-card" style="margin-bottom:16px;">
+        <div class="rp-card-head"><h3>Monthly Location Checklist</h3></div>
+        <p class="meta" style="margin:0 0 10px; font-size:13px; color:#777;">A printable PDF of everything to complete at a location this month, with its sponsor and DSPs, resident initials, and each resident&rsquo;s annual and quarterly due dates. Choose one or more locations; each one starts on its own page.</p>
+        <div class="kpi-filters" style="margin-bottom:8px;">
+          <label>Month <select id="lc-month"></select></label>
+          <button type="button" class="small secondary" id="lc-all">Select all</button>
+        </div>
+        <div id="lc-locations" style="display:flex; flex-wrap:wrap; gap:6px 16px; margin-bottom:10px;"><span class="loading-text">Loading&hellip;</span></div>
+        <button type="button" class="small" id="lc-download">Download PDF</button>
+        <p class="error-text" id="lc-error"></p>
+      </div>
       <p class="error-text" id="checklist-dashboard-error"></p>
       <div id="checklist-dashboard-list"><p class="loading-text">Loading&hellip;</p></div>
     </div>
@@ -7613,11 +7624,82 @@
       locations.forEach(function (row) {
         listEl.appendChild(renderChecklistLocationButton(row));
       });
+      lcRenderLocations(locations.map(function (row) { return row.location; }));
     } catch (e) {
       listEl.innerHTML = '';
       setError('checklist-dashboard-error', e.message);
     }
   }
+
+  // --- Monthly Location Checklist PDF (one or more locations) ---
+  function lcRenderLocations(names) {
+    const box = document.getElementById('lc-locations');
+    const checked = {};
+    box.querySelectorAll('input:checked').forEach(function (i) { checked[i.value] = true; });
+    box.innerHTML = '';
+    if (!names.length) { box.innerHTML = '<span class="empty-text">No locations.</span>'; return; }
+    names.forEach(function (name) {
+      const label = document.createElement('label');
+      label.style.cssText = 'display:flex; align-items:center; gap:6px; font-size:14px;';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = name;
+      cb.checked = !!checked[name];
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(name));
+      box.appendChild(label);
+    });
+  }
+  (function lcInitMonths() {
+    const sel = document.getElementById('lc-month');
+    const now = rpThisMonth();
+    [-1, 0, 1].forEach(function (n) {
+      const m = rpShift(now, n);
+      const o = document.createElement('option');
+      o.value = m;
+      o.textContent = rpLabel(m);
+      if (n === 0) o.selected = true;
+      sel.appendChild(o);
+    });
+  })();
+  document.getElementById('lc-all').addEventListener('click', function () {
+    const boxes = document.querySelectorAll('#lc-locations input');
+    const all = Array.prototype.every.call(boxes, function (b) { return b.checked; });
+    boxes.forEach(function (b) { b.checked = !all; });
+  });
+  document.getElementById('lc-download').addEventListener('click', async function () {
+    const btn = this;
+    setError('lc-error', '');
+    const locations = Array.prototype.map.call(document.querySelectorAll('#lc-locations input:checked'), function (b) { return b.value; });
+    if (!locations.length) { setError('lc-error', 'Choose at least one location.'); return; }
+    const month = document.getElementById('lc-month').value;
+    btn.disabled = true;
+    btn.textContent = 'Building…';
+    try {
+      const stored = getStoredSession();
+      const res = await fetch(FN_BASE + '/admin-location-checklist?locations=' + encodeURIComponent(locations.join(',')) + '&month=' + month, {
+        headers: { 'Authorization': 'Bearer ' + (stored ? stored.sessionToken : '') }
+      });
+      if (!res.ok) {
+        let msg = 'Couldn’t build the checklist.';
+        try { msg = (await res.json()).error || msg; } catch (e) { /* not JSON */ }
+        throw new Error(msg);
+      }
+      const blob = await res.blob();
+      const m = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = m ? m[1] : 'Monthly Location Checklist ' + month + '.pdf';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    } catch (e) {
+      setError('lc-error', e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Download PDF';
+    }
+  });
 
   // --- Screen 7: Monthly Checklist detail ---
   let currentChecklistLocation = null;
